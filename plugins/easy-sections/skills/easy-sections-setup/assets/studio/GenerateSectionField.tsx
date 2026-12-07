@@ -88,9 +88,13 @@ export function GenerateSection({ onPick, readOnly }: { onPick: (id: string) => 
               {status === "running" ? "Generating…" : "Waiting for the generator…"} {clock(elapsed)}
             </Text>
           </Flex>
+          <Card padding={3} radius={2} tone="transparent" style={{ borderLeft: "3px solid var(--card-border-color)" }}>
+            <Text size={1} style={{ whiteSpace: "pre-wrap" }}>
+              {prompt.trim()}
+            </Text>
+          </Card>
           <Text size={1} muted>
-            “{prompt.trim()}”. Usually 30–90 seconds. If you leave, the section still appears in the list below when it is
-            ready.
+            Generation takes 1–2 minutes. If you leave, the section still appears in the list below when it is ready.
           </Text>
           {!status && elapsed > PICKUP_MS ? (
             <Text size={1}>

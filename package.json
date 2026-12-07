@@ -1,0 +1,9 @@
+{
+  "name": "easy-sections",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build -w sanity-plugin-easy-sections",
+    "typecheck": "npm run typecheck -w sanity-plugin-easy-sections"
+  }
+}

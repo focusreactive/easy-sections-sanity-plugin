@@ -1,0 +1,25 @@
+# Probe
+
+Read files and run read-only commands only. When a file cannot be read (a permission rule, a missing file), record the fact as `unknown` and say so; never guess a value such as a dataset name. Record each finding: `node <skill>/scripts/session-state.mjs fact --key=<k> --value=<v>`.
+
+| Fact | How |
+| --- | --- |
+| `sanity.cli` | `npx @sanity/cli@8.37.1 --version` in the Studio app folder |
+| `sanity.login` | `npx @sanity/cli@8.37.1 projects list` exits 0 (do not print the list if it shows other clients' projects; only whether the project id is there) |
+| `sanity.projectId`, `sanity.dataset` | `sanity.config.*` / `sanity.cli.*`, and the env files they read (`NEXT_PUBLIC_SANITY_PROJECT_ID`, `SANITY_STUDIO_PROJECT_ID`, …). Record the file names, not token values |
+| `studio.path`, `studio.config` | embedded (`app/studio/[[...tool]]/page.tsx` or similar with `NextStudio`) or standalone package; the config file path |
+| `studio.versions` | `sanity` and `@sanity/ui` versions from the app's `node_modules/*/package.json` |
+| `framework` | Next.js (App or Pages router), Astro, Nuxt, SvelteKit, Remix, other |
+| `packageManager` | lockfile |
+| `pageBuilder` | grep the schema for `type: 'array'` fields whose `of` lists many object types with section-like names; the document types that hold it; the field name |
+| `sectionRegistry` | how the frontend maps `_type` to a component (a switch, a map object, a component registry) and where the page query projects the array |
+| `sectionWrapper` | the component every section is wrapped in on the page (container width, vertical padding, theme attribute) |
+| `styling` | `@import "tailwindcss"` in a CSS file → `tailwind-v4`; `tailwind.config.*` → `tailwind-v3`; else `other` |
+| `cssEntry` | the CSS file the site imports globally (where an `@source` line goes) |
+| `existingIntegration` | a document type with an `html` field used by a page-builder section |
+
+Mode rule (record the reason with `decision`):
+
+- page builder found + `existingIntegration` → `integrated`
+- page builder found + Tailwind + no integration → `fresh`
+- otherwise → `incompatible`, with the missing piece named

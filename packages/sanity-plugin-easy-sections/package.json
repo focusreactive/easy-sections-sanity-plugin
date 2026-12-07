@@ -1,0 +1,71 @@
+{
+  "name": "sanity-plugin-easy-sections",
+  "version": "0.1.2",
+  "description": "Generate page sections in Sanity Studio from a prompt, on your own model key, matched to your site's design system",
+  "keywords": [
+    "sanity",
+    "sanity-plugin",
+    "page-builder",
+    "ai",
+    "sections",
+    "tailwind"
+  ],
+  "homepage": "https://github.com/focusreactive/easy-sections-sanity-plugin#readme",
+  "bugs": "https://github.com/focusreactive/easy-sections-sanity-plugin/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/focusreactive/easy-sections-sanity-plugin.git",
+    "directory": "packages/sanity-plugin-easy-sections"
+  },
+  "license": "MIT",
+  "author": "Oleg Proskurin <oleg@focusreactive.com>",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "function",
+    "blueprint",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19 <22 || >=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "sanity": "^5 || ^6",
+    "@sanity/ui": "^3 || ^4",
+    "react": "^18 || ^19"
+  },
+  "devDependencies": {
+    "sanity": "6.25.0",
+    "@sanity/ui": "4.4.14",
+    "@sanity/icons": "5.4.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "@types/react": "19.2.18",
+    "typescript": "5.9.3",
+    "styled-components": "^6.1.19"
+  },
+  "sanityPlugin": {
+    "verifyPackage": {
+      "pkg-utils": false,
+      "srcIndex": false,
+      "scripts": false,
+      "nodeEngine": false,
+      "oxfmt": false,
+      "oxlint": false,
+      "tsconfig": false
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "easy-sections",
+  "version": "0.1.5",
+  "description": "The easy-sections-setup skill: installs and verifies Easy Sections (AI page sections in Sanity Studio, on your own model key) in a website repository.",
+  "author": { "name": "FocusReactive" },
+  "homepage": "https://github.com/focusreactive/easy-sections-sanity-plugin",
+  "license": "MIT"
+}

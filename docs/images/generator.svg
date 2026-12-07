@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3a3f4b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4353d6"/></marker>
+    <style>
+      .t{font-size:44px;font-weight:700;fill:#111318;letter-spacing:-1px}
+      .st{font-size:21px;fill:#6b7080}
+      .lbl{font-size:14px;font-weight:600;fill:#6b7080;letter-spacing:2px}
+      .h{font-size:22px;font-weight:650;fill:#111318}
+      .p{font-size:16px;fill:#434756}
+      .m{font-size:14px;fill:#7a7f8e}
+      .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+      .n{font-size:15px;font-weight:700;fill:#fff}
+    </style>
+  </defs>
+  <rect width="1600" height="800" rx="24" fill="#ffffff"/>
+
+  <text x="60" y="78" class="t">How the generator makes a section</text>
+  <text x="60" y="114" class="st">One Sanity Function run per request. All of it happens before the editor sees the section.</text>
+
+  <!-- Inputs -->
+  <text x="60" y="172" class="lbl">WHAT IT TAKES</text>
+  <g>
+    <rect x="60" y="188" width="330" height="104" rx="14" fill="#fafbfc" stroke="#e3e5ea"/>
+    <rect x="80" y="208" width="40" height="40" rx="10" fill="#e9ecff"/>
+    <path d="M90 218h20v14h-12l-6 5v-5h-2z" fill="none" stroke="#4353d6" stroke-width="2" stroke-linejoin="round"/>
+    <text x="136" y="226" class="h">Request</text>
+    <text x="136" y="252" class="p">The editor's prompt from the</text>
+    <text x="136" y="274" class="p">Easy Sections tool in Studio</text>
+  </g>
+  <g>
+    <rect x="60" y="310" width="330" height="104" rx="14" fill="#fafbfc" stroke="#e3e5ea"/>
+    <rect x="80" y="330" width="40" height="40" rx="10" fill="#fff1e3"/>
+    <path d="M92 338h12l6 6v18h-18z M96 350h10 M96 356h10" fill="none" stroke="#c46a12" stroke-width="2" stroke-linejoin="round"/>
+    <text x="136" y="348" class="h">Design system</text>
+    <text x="136" y="374" class="p">A dataset document: the rules,</text>
+    <text x="136" y="396" class="p">theme CSS, sample sections</text>
+  </g>
+  <g>
+    <rect x="60" y="432" width="330" height="104" rx="14" fill="#fafbfc" stroke="#e3e5ea"/>
+    <rect x="80" y="452" width="40" height="40" rx="10" fill="#e3f5ec"/>
+    <path d="M90 462h8v8h-8z M102 462h8v8h-8z M90 474h8v8h-8z M102 474h8v8h-8z" fill="none" stroke="#178a55" stroke-width="2"/>
+    <text x="136" y="470" class="h">Source slice</text>
+    <text x="136" y="496" class="p">Section components, UI</text>
+    <text x="136" y="518" class="p">primitives and variants</text>
+  </g>
+  <g>
+    <rect x="60" y="560" width="330" height="128" rx="14" fill="#f1ecff"/>
+    <text x="82" y="598" class="h" fill="#5b2fc9" style="fill:#5b2fc9">The site beats the request</text>
+    <text x="82" y="626" class="p">Only classes the site already has.</text>
+    <text x="82" y="648" class="p">Spacing, type and card anatomy</text>
+    <text x="82" y="670" class="p">follow the site's own sections.</text>
+  </g>
+
+  <!-- Loop -->
+  <rect x="440" y="150" width="720" height="420" rx="20" fill="#f7f8fa" stroke="#cdd1da" stroke-dasharray="6 6"/>
+  <text x="466" y="182" class="lbl">MODEL LOOP · <tspan fill="#4353d6">UP TO 10 TOOL STEPS</tspan></text>
+
+  <!-- input arrows -->
+  <path d="M390 240 C 425 240, 440 262, 466 268" fill="none" stroke="#3a3f4b" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M390 362 C 425 362, 440 300, 466 290" fill="none" stroke="#3a3f4b" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M390 484 C 430 484, 440 320, 466 306" fill="none" stroke="#3a3f4b" stroke-width="2" marker-end="url(#a)"/>
+
+  <g>
+    <rect x="470" y="202" width="320" height="160" rx="14" fill="#fff" stroke="#6d3ee8" stroke-width="2.5"/>
+    <circle cx="500" cy="236" r="15" fill="#6d3ee8"/><text x="500" y="241" class="n" text-anchor="middle">1</text>
+    <text x="526" y="244" class="h">Look at the code</text>
+    <text x="492" y="280" class="p">Finds the components closest</text>
+    <text x="492" y="302" class="p">to the request in the slice.</text>
+    <text x="492" y="338" class="code" fill="#6d3ee8">list_files · read_file · grep</text>
+  </g>
+  <g>
+    <rect x="820" y="202" width="310" height="160" rx="14" fill="#fff" stroke="#178a55" stroke-width="2.5"/>
+    <circle cx="850" cy="236" r="15" fill="#178a55"/><text x="850" y="241" class="n" text-anchor="middle">2</text>
+    <text x="876" y="244" class="h">Draft</text>
+    <text x="842" y="280" class="p">One static HTML section with</text>
+    <text x="842" y="302" class="p">the site's classes, fields marked.</text>
+    <text x="842" y="338" class="code" fill="#178a55">data-text · data-image · …</text>
+  </g>
+  <g>
+    <rect x="820" y="392" width="310" height="160" rx="14" fill="#fff" stroke="#c46a12" stroke-width="2.5"/>
+    <circle cx="850" cy="426" r="15" fill="#c46a12"/><text x="850" y="431" class="n" text-anchor="middle">3</text>
+    <text x="876" y="434" class="h">Class lint</text>
+    <text x="842" y="470" class="p">Every class must exist in the</text>
+    <text x="842" y="492" class="p">site's Tailwind design system.</text>
+    <text x="842" y="528" class="code" fill="#c46a12">lint_section</text>
+  </g>
+  <g>
+    <rect x="470" y="392" width="320" height="160" rx="14" fill="#fff" stroke="#4353d6" stroke-width="2.5"/>
+    <circle cx="500" cy="426" r="15" fill="#4353d6"/><text x="500" y="431" class="n" text-anchor="middle">4</text>
+    <text x="526" y="434" class="h">Fix</text>
+    <text x="492" y="470" class="p">The model fixes what the lint</text>
+    <text x="492" y="492" class="p">reports and lints again before</text>
+    <text x="492" y="514" class="p">it answers.</text>
+  </g>
+  <path d="M790 282 H 816" stroke="#3a3f4b" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M975 362 V 388" stroke="#3a3f4b" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M820 472 H 794" stroke="#4353d6" stroke-width="2" marker-end="url(#b)"/>
+  <text x="784" y="462" class="m" text-anchor="end" style="fill:#4353d6;font-weight:600">errors</text>
+  <path d="M770 392 L 828 366" fill="none" stroke="#4353d6" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#b)"/>
+  <text x="762" y="384" text-anchor="end" class="m" style="fill:#4353d6;font-weight:600">new draft</text>
+
+  <!-- Repair -->
+  <rect x="440" y="596" width="720" height="92" rx="14" fill="#eef1ff" stroke="#4353d6" stroke-width="2"/>
+  <text x="466" y="632" class="h" style="fill:#25307a">Repair turn, only when errors remain</text>
+  <text x="466" y="662" class="p">One more model call with the lint report. Rate limits and credit errors retry with a back-off.</text>
+
+  <!-- To result -->
+  <path d="M1130 472 C 1170 472, 1170 260, 1206 252" fill="none" stroke="#3a3f4b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="1138" y="504" class="m" style="font-weight:600">clean</text>
+  <path d="M1160 642 C 1185 642, 1180 300, 1206 290" fill="none" stroke="#3a3f4b" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+
+  <!-- Result -->
+  <text x="1210" y="172" class="lbl">RESULT</text>
+  <g>
+    <rect x="1210" y="188" width="330" height="136" rx="14" fill="#fafbfc" stroke="#e3e5ea"/>
+    <circle cx="1240" cy="222" r="15" fill="#3a3f4b"/><text x="1240" y="227" class="n" text-anchor="middle">5</text>
+    <text x="1266" y="230" class="h">Compile CSS</text>
+    <text x="1232" y="266" class="p">Tailwind builds CSS for the</text>
+    <text x="1232" y="288" class="p">section's classes with the site's</text>
+    <text x="1232" y="310" class="p">theme, for previews in Studio.</text>
+  </g>
+  <path d="M1375 324 V 350" stroke="#3a3f4b" stroke-width="2" marker-end="url(#a)"/>
+  <g>
+    <rect x="1210" y="354" width="330" height="216" rx="16" fill="#12141c"/>
+    <circle cx="1240" cy="388" r="15" fill="#fff"/><text x="1240" y="393" class="n" text-anchor="middle" style="fill:#12141c">6</text>
+    <text x="1266" y="396" class="h" style="fill:#fff">Generated section</text>
+    <text x="1232" y="432" class="p" style="fill:#c9ccd6">HTML, named fields, CSS and the</text>
+    <text x="1232" y="454" class="p" style="fill:#c9ccd6">page shell. The request gets the</text>
+    <text x="1232" y="476" class="p" style="fill:#c9ccd6">timings, tokens, cost and lint.</text>
+    <text x="1232" y="540" style="font-size:44px;font-weight:700;fill:#a88bff">30–90 s</text>
+  </g>
+  <g>
+    <rect x="1210" y="596" width="330" height="92" rx="14" fill="#fff7e8" stroke="#f0d9a8"/>
+    <text x="1232" y="630" class="p" style="font-weight:600;fill:#7a4b06">NOTE for the editor</text>
+    <text x="1232" y="656" class="p">What static HTML cannot do, such</text>
+    <text x="1232" y="676" class="p">as a carousel, is said in one line.</text>
+  </g>
+
+  <text x="1540" y="740" class="m" text-anchor="end">Time: Opus 5.5, model time inside the Function. Source: function/generate.mjs</text>
+</svg>

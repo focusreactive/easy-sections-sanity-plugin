@@ -1,0 +1,11 @@
+{
+  "name": "easy-sections",
+  "owner": { "name": "FocusReactive" },
+  "plugins": [
+    {
+      "name": "easy-sections",
+      "source": "./plugins/easy-sections",
+      "description": "Sets up Easy Sections in a website repository: design-system extraction, the Sanity Function, the Studio plugin and a test section."
+    }
+  ]
+}

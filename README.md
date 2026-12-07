@@ -1,0 +1,177 @@
+# Easy Sections for Sanity
+
+Describe a section in Sanity Studio and get it in your site's own design in about a minute.
+
+Easy Sections generates page sections from a prompt. The generator runs as a Sanity Function in your own Sanity
+project, on your own model key, and follows your site's design system: its Tailwind classes, its section anatomy, its
+buttons and themes. Nothing runs on our servers, and there is no extra service to host.
+
+![Generated sections in the design system of a test site](docs/images/generated-sections.jpg)
+
+<sub>Sections generated in the design system of Verdant Labs, a test site: pricing, showcase, webinar and results.</sub>
+
+## In Sanity Studio
+
+The editor describes a section, presses **Generate** and sees the result in 30–90 seconds. The tool shows the
+status, the model cost, the lint result and a preview in light and dark themes, on desktop and mobile.
+
+![The Easy Sections tool with a generated section, dark theme preview, desktop](docs/images/studio-result.png)
+
+<sub>The Easy Sections tool in Sanity Studio: recent requests with time, cost and model on the left, the preview in the
+dark theme on the right.</sub>
+
+## On the page
+
+In `integrated` mode the generated section is one more section type in the page builder. The editor adds it next to
+the native sections and edits its texts, images and links as fields.
+
+In `fresh` mode the skill adds the section type and the renderer to a site that had no generated sections before.
+
+The editor can also generate right on the page: an empty generated-section item in the page builder shows a prompt
+box, and the item picks the new section when it is ready. The skill adds this box to the project's Studio.
+
+![Two generated sections on a page, 1440 px](docs/images/section-on-page.jpg)
+
+<sub>Two generated sections from the Studio above, one under the other, rendered with the site's CSS at 1440 px.</sub>
+
+## What is in this repository
+
+| Part | Path | How you get it |
+| --- | --- | --- |
+| Studio plugin, Function and Blueprint templates | [`packages/sanity-plugin-easy-sections`](packages/sanity-plugin-easy-sections) | `npm install sanity-plugin-easy-sections` |
+| Setup skill `easy-sections-setup` | [`plugins/easy-sections/skills/easy-sections-setup`](plugins/easy-sections/skills/easy-sections-setup) | From this repository, as a Claude Code plugin or a copied skill folder |
+
+The skill does the setup. It is run by your coding agent inside your website repository: it reads the project,
+extracts the design system, deploys the Function, installs the plugin and proves the result with a test section.
+
+## Requirements
+
+- A Sanity project with Sanity Studio 5 or 6, and a plan that allows Functions.
+- A site styled with Tailwind CSS v4. Next.js is the tested path; other frameworks work if the agent can adapt the
+  site templates (tested on Astro). Tailwind v3 and plain CSS are not supported yet.
+- A model key: OpenRouter (any model it serves), Anthropic or OpenAI.
+- A coding agent that can run skills, such as Claude Code.
+
+## Quick start
+
+1. Add the skill to Claude Code:
+
+   ```
+   /plugin marketplace add focusreactive/easy-sections-sanity-plugin
+   /plugin install easy-sections@easy-sections
+   ```
+
+   Other agents: copy `plugins/easy-sections/skills/easy-sections-setup/` into the agent's skills folder.
+
+2. In your website repository, ask the agent: "Set up Easy Sections". The skill:
+   - probes the project and picks a mode: `integrated` (the project already renders generated sections), `fresh`
+     (it adds the section type and renderer), or `incompatible` (it stops and says why);
+   - extracts the design system into a dataset document;
+   - installs the plugin, the prompt box in the page builder, the Function and the Blueprint;
+   - stops and asks before every write to Sanity, every deploy and before it needs your model key;
+   - generates a test section, places it on a page and writes a report.
+
+3. Open Sanity Studio, go to **Easy Sections** (or add an empty generated section to a page), describe a section and
+   press **Generate**.
+
+A typical setup takes 5 to 10 minutes of agent time.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph repo[Your repository]
+    code[Components, Tailwind theme, existing sections]
+    site[Site renderer]
+  end
+  subgraph sanity[Your Sanity project]
+    studio[Studio: Easy Sections tool]
+    req[(easySectionRequest)]
+    ds[(Design-system document)]
+    fn[Sanity Function: generator]
+    out[(Generated section)]
+  end
+  model[Model provider, your key]
+
+  code -- setup skill extracts once --> ds
+  studio -- prompt --> req
+  req -- on create --> fn
+  ds --> fn
+  fn <--> model
+  fn --> out
+  out --> studio
+  out --> site
+```
+
+- **The design-system document** lives in your dataset. The setup skill writes it once from your repository: the
+  generation rules in plain words, the theme CSS, a few typical sections as examples, a slice of your source files
+  (section components, UI primitives, variants), the images the model may use, the section wrapper and the page shell
+  for previews. Re-run the extraction when the design changes; no redeploy is needed.
+- **The Studio plugin** adds two document types and the Easy Sections tool: a prompt box, the live status, recent
+  requests with time and model cost, and a preview of the result in light and dark themes, desktop and mobile.
+- **The Function** runs on every new request. Its model, provider and key are environment variables of the Function,
+  never stored in code or in the dataset.
+- **The site** renders the generated section through its own renderer, inside its own section wrapper. New sections'
+  classes reach a deployed site with the next build.
+
+### The generator
+
+![How the generator makes a section](docs/images/generator.svg)
+
+1. The Function reads the request and the design-system document.
+2. The model gets the rules, the examples and the request. It can list, read and grep the source slice to find the
+   components closest to the request.
+3. It writes one static HTML section with only the site's classes, and marks the editable fields: `data-text`,
+   `data-richtext`, `data-image`, `data-link`, `data-group` for repeated items.
+4. A class lint runs inside the loop: every class must exist in the site's Tailwind design system, with no stray
+   arbitrary values. The model fixes what the lint reports before it answers. If errors remain, one repair turn runs.
+5. The Function compiles the CSS for the section's classes with the site's Tailwind theme, so Studio can preview it
+   without the site running.
+6. It writes the generated-section document (HTML, named fields, CSS, page shell) and links it from the request with
+   the timings, token usage, cost and lint result. Anything the model could not do (for example an interactive
+   carousel built as a static grid) is shown to the editor as a note.
+
+Rate limits and credit errors from the provider are retried with a back-off.
+
+## Configuration
+
+Function environment variables, set with `npx sanity functions env add <function> <NAME> <value>`:
+
+| Variable | Default |
+| --- | --- |
+| `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` | required, for the chosen provider |
+| `SECTION_MODEL_PROVIDER` | `openrouter` (or `anthropic`, `openai`) |
+| `SECTION_MODEL` | `anthropic/claude-opus-5.5` (`claude-opus-5-5` with `anthropic`; required with `openai`) |
+| `EASY_SECTIONS_TARGET_TYPE` | `generatedSection` |
+
+Plugin options: `easySections({ targetType, defineTargetType, apiVersion, instance })`. See the
+[package README](packages/sanity-plugin-easy-sections/README.md).
+
+Model choice: Opus 5.5 is the default and gives the best sections (30–85 s and $0.16–0.27 per section in our tests).
+Sonnet 5.5 is the balanced setting: faster and cheaper (15–40 s, $0.04–0.16), close in quality on typical sections.
+Haiku 5.5 is the low-cost setting (under $0.01), with looser spacing and wrapping.
+
+## Status
+
+Version 0.1. It has been installed by the setup skill on a Next.js site without any prior integration and on an
+Astro site with a standalone Studio, and by hand on a Next.js site that already rendered generated sections. Known
+gaps:
+
+- In `fresh` installs the section renders as generated: its texts are not yet editable as fields on the page.
+- No path yet for Tailwind v3 or plain CSS sites.
+- No iteration on a generated section from Studio: a new prompt makes a new section.
+- The Function is copied into your project; updating means copying the new version and redeploying.
+
+## Development
+
+```
+npm install
+npm run build
+```
+
+The plugin source is in `packages/sanity-plugin-easy-sections/src`, the Function in `function/`. The class lint in
+`function/lib/lint-core.mjs` is a bundled build of the lint used by FocusReactive's Section Studio.
+
+## License
+
+MIT, © FocusReactive.

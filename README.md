@@ -61,9 +61,10 @@ extracts the design system, deploys the Function, installs the plugin and proves
    /plugin install easy-sections@easy-sections
    ```
 
-   Other agents: copy `plugins/easy-sections/skills/easy-sections-setup/` into the agent's skills folder.
+2. Start the new session and ask `Set up Easy Sections`
+   
 
-2. In your website repository, ask the agent: "Set up Easy Sections". The skill:
+3. The skill:
    - probes the project and picks a mode: `integrated` (the project already renders generated sections), `fresh`
      (it adds the section type and renderer), or `incompatible` (it stops and says why);
    - extracts the design system into a dataset document;
@@ -71,10 +72,12 @@ extracts the design system, deploys the Function, installs the plugin and proves
    - stops and asks before every write to Sanity, every deploy and before it needs your model key;
    - generates a test section, places it on a page and writes a report.
 
-3. Open Sanity Studio, go to **Easy Sections** (or add an empty generated section to a page), describe a section and
+4. Open Sanity Studio, go to **Easy Sections** (or add an empty generated section to a page), describe a section and
    press **Generate**.
 
 A typical setup takes 5 to 10 minutes of agent time.
+
+Other agents: copy `plugins/easy-sections/skills/easy-sections-setup/` into the agent's skills folder.
 
 ## How it works
 

@@ -28,6 +28,13 @@ With Claude Code:
 
 Then ask the agent in your repository: "Set up Easy Sections".
 
+The agent stops twice and waits for you. This is expected:
+
+1. **Model key.** It needs an OpenRouter, Anthropic or OpenAI key for the Function. It never searches your machine for
+   one. It names a gitignored file in your repository (`sanity-functions/.env`) and asks you to put the key there.
+2. **Deploy permission.** It asks before it deploys the Function to your Sanity project. It also asks before every
+   other write to Sanity. Answer yes, and it deploys, sets the key and runs a test generation.
+
 ## Requirements
 
 Sanity Studio 5 or 6, a plan that allows Functions, a Tailwind CSS v4 site, a model key (OpenRouter, Anthropic or

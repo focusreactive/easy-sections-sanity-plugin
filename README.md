@@ -69,8 +69,14 @@ extracts the design system, deploys the Function, installs the plugin and proves
      (it adds the section type and renderer), or `incompatible` (it stops and says why);
    - extracts the design system into a dataset document;
    - installs the plugin, the prompt box in the page builder, the Function and the Blueprint;
-   - stops and asks before every write to Sanity, every deploy and before it needs your model key;
+   - stops and asks before every write to Sanity, every deploy and before it needs your model key (see below);
    - generates a test section, places it on a page and writes a report.
+
+   The agent stops twice and waits for you, and this is expected:
+   - **Model key.** It needs an OpenRouter, Anthropic or OpenAI key for the Function. It never searches your machine
+     for one. It names a gitignored file in your repository (`sanity-functions/.env`) and asks you to put the key there.
+   - **Deploy permission.** It asks before it deploys the Function to your Sanity project, and before every other
+     write to Sanity. After your yes it deploys, sets the key and runs a test generation.
 
 4. Open Sanity Studio, go to **Easy Sections** (or add an empty generated section to a page), describe a section and
    press **Generate**.

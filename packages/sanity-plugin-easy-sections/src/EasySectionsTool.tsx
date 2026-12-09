@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { IntentLink } from "sanity/router";
 import { useClient } from "sanity";
 
+import { AttachmentChips, AttachmentsInput, attachmentSummary, type EasySectionAttachment } from "./attachments";
 import { previewDocument, type SectionDoc } from "./preview";
 import { DESIGN_SYSTEM_ID, REQUEST_TYPE } from "./schema";
 
@@ -19,9 +20,10 @@ type Request = {
   usage?: { cost?: number };
   result?: { _ref: string };
   basedOn?: { _ref: string };
+  attachments?: EasySectionAttachment[];
 };
 
-const LIST = `*[_type == $type && !(_id in path("drafts.**")) && select(defined($instance) => instance == $instance, !defined(instance))] | order(_createdAt desc)[0...30]{_id, _createdAt, brief, status, error, notes, model, modelMs, lintErrors, usage, result, basedOn}`;
+const LIST = `*[_type == $type && !(_id in path("drafts.**")) && select(defined($instance) => instance == $instance, !defined(instance))] | order(_createdAt desc)[0...30]{_id, _createdAt, brief, status, error, notes, model, modelMs, lintErrors, usage, result, basedOn, attachments}`;
 const TONES: Record<string, "default" | "primary" | "positive" | "critical" | "caution"> = { queued: "default", running: "primary", done: "positive", failed: "critical" };
 
 export type ToolOptions = { apiVersion: string; targetType: string; instance?: string };
@@ -127,10 +129,12 @@ function Preview({ request, targetType, apiVersion }: { request: Request; target
 export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptions) {
   const client = useClient({ apiVersion });
   const [prompt, setPrompt] = useState("");
+  const [attachments, setAttachments] = useState<EasySectionAttachment[]>([]);
   const [requests, setRequests] = useState<Request[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [change, setChange] = useState("");
+  const [changeAttachments, setChangeAttachments] = useState<EasySectionAttachment[]>([]);
   const [designSystem, setDesignSystem] = useState<"checking" | "ok" | "missing">("checking");
 
   const load = useCallback(() => client.fetch<Request[]>(LIST, { type: REQUEST_TYPE, instance: instance ?? null }).then(setRequests), [client, instance]);
@@ -145,29 +149,31 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
   const submit = useCallback(async () => {
     setBusy(true);
     try {
-      const doc = await client.create({ _type: REQUEST_TYPE, brief: prompt.trim(), ...(instance ? { instance } : {}) });
+      const doc = await client.create({ _type: REQUEST_TYPE, brief: prompt.trim(), ...(instance ? { instance } : {}), ...(attachments.length ? { attachments } : {}) });
       setSelected(doc._id);
       setPrompt("");
+      setAttachments([]);
       await load();
     } finally {
       setBusy(false);
     }
-  }, [client, prompt, load]);
+  }, [client, prompt, attachments, load]);
 
   // Refine: a new request on the selected result; the Function makes a new version, the old section stays as it is.
   const refine = useCallback(
     async (sectionId: string) => {
       setBusy(true);
       try {
-        const doc = await client.create({ _type: REQUEST_TYPE, brief: change.trim(), basedOn: { _type: "reference", _ref: sectionId, _weak: true }, ...(instance ? { instance } : {}) });
+        const doc = await client.create({ _type: REQUEST_TYPE, brief: change.trim(), basedOn: { _type: "reference", _ref: sectionId, _weak: true }, ...(instance ? { instance } : {}), ...(changeAttachments.length ? { attachments: changeAttachments } : {}) });
         setSelected(doc._id);
         setChange("");
+        setChangeAttachments([]);
         await load();
       } finally {
         setBusy(false);
       }
     },
-    [client, change, instance, load],
+    [client, change, changeAttachments, instance, load],
   );
 
   const current = requests.find((r) => r._id === selected) ?? null;
@@ -194,6 +200,7 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
               onChange={(e) => setPrompt(e.currentTarget.value)}
               placeholder="A section for our pricing page: a heading, three plans with a price, five features each and a button…"
             />
+            <AttachmentsInput value={attachments} onChange={setAttachments} readOnly={busy} />
             <Button data-easy-sections-generate tone="primary" text={busy ? "Sending…" : "Generate"} disabled={busy || !prompt.trim()} onClick={submit} />
             <Text size={0} muted>
               Generation runs in a Sanity Function on your model key and takes 30–90 seconds.
@@ -225,6 +232,11 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
                   <Text size={1} textOverflow="ellipsis">
                     {r.brief || "(empty prompt)"}
                   </Text>
+                  {r.attachments?.length ? (
+                    <Text size={0} muted>
+                      {attachmentSummary(r.attachments)}
+                    </Text>
+                  ) : null}
                   {r.status === "done" ? (
                     <Text size={0} muted>
                       {seconds(r.modelMs)} · ${Number(r.usage?.cost ?? 0).toFixed(3)} · {r.model}
@@ -261,6 +273,7 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
               </Text>
             ) : null}
             <Text size={1}>{current.brief}</Text>
+            <AttachmentChips value={current.attachments} />
             {current.error ? (
               <Card data-easy-sections-error padding={3} radius={2} tone="critical" border>
                 <Text size={1}>{current.error}</Text>
@@ -283,6 +296,7 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
                   onChange={(e) => setChange(e.currentTarget.value)}
                   placeholder="What to change? E.g. make the cards three columns, a shorter heading, add a button."
                 />
+                <AttachmentsInput value={changeAttachments} onChange={setChangeAttachments} readOnly={busy} />
                 <Flex gap={3} align="center">
                   <Button data-easy-sections-refine tone="primary" text={busy ? "Sending…" : "Refine"} disabled={busy || !change.trim()} onClick={() => void refine(current.result!._ref)} />
                   <Text size={0} muted>

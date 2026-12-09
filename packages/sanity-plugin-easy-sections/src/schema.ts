@@ -14,6 +14,20 @@ export function requestType(targetType: string) {
       defineField({ name: "brief", title: "Prompt", type: "text", rows: 6, validation: (r) => r.required() }),
       // A refine request: the section to change. The result is a new section document; the source stays as it is.
       defineField({ name: "basedOn", title: "Based on", type: "reference", to: [{ type: targetType }], weak: true, readOnly: true, hidden: ({ value }) => !value }),
+      defineField({
+        name: "attachments",
+        type: "array",
+        readOnly: true,
+        hidden: ({ value }) => !value,
+        of: [
+          {
+            type: "object",
+            name: "easySectionAttachment",
+            fields: ["kind", "ref", "title", "path", "url"].map((name) => defineField({ name, type: "string" })),
+            preview: { select: { title: "title", kind: "kind", path: "path" }, prepare: ({ title, kind, path }) => ({ title, subtitle: [kind, path].filter(Boolean).join(" · ") }) },
+          },
+        ],
+      }),
       defineField({ name: "status", type: "string", readOnly: true }),
       defineField({ name: "error", type: "text", rows: 3, readOnly: true, hidden: ({ value }) => !value }),
       defineField({ name: "notes", type: "text", rows: 2, readOnly: true, hidden: ({ value }) => !value }),

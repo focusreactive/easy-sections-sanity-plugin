@@ -64,12 +64,18 @@ The Function and the Blueprint are copied into the project, so a new plugin vers
 made before the refine feature ("Change this section", "Refine") must update both, or a refine request makes a new,
 unrelated section:
 
+Attachments (images, documents, links and reference sections next to the prompt) need the same update: an older
+Function ignores them and generates from the prompt alone.
+
 1. Replace `sanity-functions/easy-sections/` with the `function/` folder of the new package version (Install, step 1),
    and run `npm install` in it. Keep the project's own `.env` files.
-2. In `sanity-functions/sanity.blueprint.js`, add `basedOn` to the event projection:
-   `projection: '{_id, brief, variant, model, provider, instance, basedOn}'`.
+2. In `sanity-functions/sanity.blueprint.js`, add `basedOn` and `attachments` to the event projection:
+   `projection: '{_id, brief, variant, model, provider, instance, basedOn, attachments}'`. (The new Function reads
+   `attachments` from the request itself when the projection lacks it, but keep the Blueprint in step.)
 3. Update the Studio plugin to the same version, and the prompt box: copy the new `GenerateSectionField.tsx` (or add
-   the `ChangeSection` lines to the project's own field component, `references/studio.md`).
+   the `ChangeSection` lines to the project's own field component, `references/studio.md`). The new template imports
+   the attachment pickers from the plugin, so it needs the plugin of the same version. Fill the plugin's `attachments`
+   option from the probe (`references/studio.md`).
 4. Redeploy (hard stop: ask before): `npx @sanity/cli@8.37.1 blueprints deploy` in `sanity-functions/`. The Function
    env (key, model) stays.
 

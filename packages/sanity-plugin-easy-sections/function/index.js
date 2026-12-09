@@ -1,6 +1,7 @@
 import { documentEventHandler } from '@sanity/functions'
 import { createClient } from '@sanity/client'
 import { DESIGN_SYSTEM_ID, generateSection } from './generate.mjs'
+import { resolveAttachments } from './lib/attachments.mjs'
 import { targetDocument } from './lib/section-doc.mjs'
 
 export const handler = documentEventHandler(async ({ context, event }) => {
@@ -17,11 +18,14 @@ export const handler = documentEventHandler(async ({ context, event }) => {
     // A refine request: `basedOn` is the section to change; the result is a new section document, the source stays as it is.
     const source = basedOn?._ref ? await client.getDocument(basedOn._ref) : null
     if (basedOn?._ref && !source?.html) throw new Error(`The section to change (${basedOn._ref}) is missing or has no HTML`)
-    const r = await generateSection({ ds, brief, source: source?.html, variant: variant || 'repair', env })
+    // Attachments picked next to the prompt; a Blueprint whose projection is older than this Function does not carry them.
+    const attachments = event.data.attachments ?? (await client.fetch('*[_id == $id][0].attachments', { id: _id }))
+    const att = await resolveAttachments(client, attachments)
+    const r = await generateSection({ ds, brief: att.text ? `${brief}\n\n${att.text}` : brief, source: source?.html, images: env.SECTION_IMAGE_INPUT === 'false' ? [] : att.images, variant: variant || 'repair', env })
     const doc = await targetDocument({ ds, html: r.html, brief, requestId: _id.replace(/[^a-zA-Z0-9-]/g, ''), type: env.EASY_SECTIONS_TARGET_TYPE || source?._type || 'generatedSection', basedOn: source })
     await client.createOrReplace(doc)
     await client.patch(_id).set({
-      status: 'done', html: r.html, notes: r.notes.join('\n') || null, result: { _type: 'reference', _ref: doc._id, _weak: true },
+      status: 'done', html: r.html, notes: [...att.notes, ...r.notes].join('\n') || null, result: { _type: 'reference', _ref: doc._id, _weak: true },
       variant: r.variant, model: r.model, provider: r.provider,
       lintErrors: r.lint.errors, lintWarnings: r.lint.warnings, lint: JSON.stringify(r.lint.findings), rounds: JSON.stringify(r.rounds), retries: JSON.stringify(r.retries),
       usage: r.usage, modelMs: r.modelMs, totalMs: Date.now() - t0,

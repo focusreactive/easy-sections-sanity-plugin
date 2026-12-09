@@ -1,5 +1,6 @@
 import { definePlugin } from "sanity";
 
+import { EasySectionsSettings, type AttachmentOptions } from "./attachments";
 import { EasySectionsTool } from "./EasySectionsTool";
 import { designSystemType, minimalSectionType, requestType } from "./schema";
 
@@ -18,14 +19,22 @@ export type EasySectionsOptions = {
   defineTargetType?: boolean;
   apiVersion?: string;
   instance?: string;
+  /** Attachment pickers next to the prompt (images, documents, links, reference sections); false hides them. */
+  attachments?: AttachmentOptions | false;
 };
 
 export const easySections = definePlugin<EasySectionsOptions | void>((options) => {
   const targetType = options?.targetType ?? "generatedSection";
   const apiVersion = options?.apiVersion ?? "2025-01-01";
+  const settings = { apiVersion, targetType, attachments: options?.attachments ?? {} };
   return {
     name: "sanity-plugin-easy-sections",
     schema: { types: [requestType(targetType), designSystemType, ...(options?.defineTargetType ? [minimalSectionType(targetType)] : [])] },
+    studio: {
+      components: {
+        layout: (props) => <EasySectionsSettings value={settings}>{props.renderDefault(props)}</EasySectionsSettings>,
+      },
+    },
     tools: [
       {
         name: "easy-sections",
@@ -38,4 +47,5 @@ export const easySections = definePlugin<EasySectionsOptions | void>((options) =
 });
 
 export { previewDocument } from "./preview";
+export { ATTACHMENT_LIMITS, AttachmentChips, AttachmentsInput, attachmentSummary, type AttachmentKind, type AttachmentOptions, type EasySectionAttachment } from "./attachments";
 export { DESIGN_SYSTEM_ID, DESIGN_SYSTEM_TYPE, REQUEST_TYPE } from "./schema";

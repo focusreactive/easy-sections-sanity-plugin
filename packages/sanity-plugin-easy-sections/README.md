@@ -54,6 +54,23 @@ export default defineConfig({
 `targetType` is the document type the sections are written to. `defineTargetType: true` adds a minimal one.
 `apiVersion` sets the Sanity API version of the tool. `instance` names an install when several share one dataset.
 
+`attachments` narrows the pickers next to the prompt (`false` hides them). Without it, "Documents" offers every
+document type, and "Links" offers the types with a `slug` field, with `slug.current` as the path:
+
+```ts
+easySections({
+  targetType: "generatedSection",
+  attachments: {
+    documentTypes: ["testimonial", "teamMember", "caseStudy"],
+    pageTypes: ["page", "article"],
+    pagePath: { page: "slug.current", article: '"/blog/" + slug.current' }, // GROQ, evaluated on the page
+  },
+});
+```
+
+The same pickers are exported for the page builder's prompt box: `AttachmentsInput`, `AttachmentChips`,
+`EasySectionAttachment`.
+
 ## More
 
 Setup details, configuration, the generator and the Function variables are in the

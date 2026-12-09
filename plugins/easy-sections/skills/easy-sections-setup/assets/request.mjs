@@ -3,9 +3,11 @@ import { args } from '../scripts/sanity-token.mjs'
 import { sanityApi } from '../scripts/sanity-api.mjs'
 
 const a = args()
-if (!a.project || !a.dataset || !a.prompt) throw new Error('Usage: node request.mjs --project=<id> --dataset=<name> --prompt="…" [--instance=<name>] [--out=section.html] [--timeout=600]')
+if (!a.project || !a.dataset || !a.prompt) throw new Error('Usage: node request.mjs --project=<id> --dataset=<name> --prompt="…" [--instance=<name>] [--attachments=\'[{"kind":"image","ref":"image-…"},…]\'] [--out=section.html] [--timeout=600]')
 const api = sanityApi({ projectId: a.project, dataset: a.dataset })
-const doc = { _type: 'easySectionRequest', brief: a.prompt, ...(a.instance ? { instance: a.instance } : {}) }
+// Attachments as the Studio stores them: { kind: image|document|link|section, ref: <document id>, title, path (link) }.
+const attachments = a.attachments ? JSON.parse(a.attachments).map((x, i) => ({ _key: `a${i}`, _type: 'easySectionAttachment', title: x.ref, ...x })) : []
+const doc = { _type: 'easySectionRequest', brief: a.prompt, ...(a.instance ? { instance: a.instance } : {}), ...(attachments.length ? { attachments } : {}) }
 const created = await api.mutate([{ create: doc }])
 const id = created.results[0].id
 const t0 = Date.now()

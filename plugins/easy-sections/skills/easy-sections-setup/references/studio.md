@@ -7,12 +7,28 @@
 ```ts
 import { easySections } from "sanity-plugin-easy-sections";
 
-easySections({ targetType: "<type>", defineTargetType: <true in fresh mode when the type does not exist>, instance: "<only if set on the Blueprint>" })
+easySections({
+  targetType: "<type>",
+  defineTargetType: <true in fresh mode when the type does not exist>,
+  instance: "<only if set on the Blueprint>",
+  attachments: {
+    documentTypes: [<the probe's contentTypes>],
+    pageTypes: [<the probe's pageRoutes types>],
+    pagePath: { <type>: "<GROQ path expression>", ... }, // from pageRoutes; leave out types whose path is slug.current
+  },
+})
 ```
 
 - `integrated`: `targetType` = the existing generated-section type; `defineTargetType` false.
 - `fresh`: pick a type name that does not exist yet (default `easySection`), `defineTargetType: true`, and set the
   Function env `EASY_SECTIONS_TARGET_TYPE` to the same name.
+- `attachments`: the pickers next to the prompt ("Attach: Images, Documents, Links, Reference sections"). Images and
+  reference sections need no options. Fill `documentTypes` and `pageTypes`/`pagePath` from the probe (`contentTypes`,
+  `pageRoutes`) so editors see only content and real pages, and links get the paths the site routes. Check each path
+  expression with one query before writing it into the config, for example
+  `*[_type == "article"][0]{"path": "/blog/" + slug.current}`, and compare it with the URL the site shows for that
+  document. Without options, "Documents" lists every document type and "Links" the types with a `slug` field, with
+  `slug.current` as the path. A path without a leading slash gets one.
 
 3. Add the prompt box to the page builder (below).
 4. Typecheck the Studio app (`tsc --noEmit` or the project's script) and start it: the "Easy Sections" tool appears in
@@ -25,7 +41,10 @@ generated section picked, the field shows "Describe the section" and Generate, a
 Once a section is picked, the field shows "Change this section" under the picker: the editor writes what to change,
 the Function makes a new version (a new document with `basedOn` and `version` + 1; the old one stays as it is on other
 pages), and the field picks it. "Back to previous version" picks the section the current one was made from.
-This is project code, not a plugin export. Template: `<skill>/assets/studio/GenerateSectionField.tsx`.
+Under the prompt, "Attach:" adds images, documents, links and reference sections; the request carries them, both for a
+new section and for a change. The box is project code, not a plugin export; the attachment pickers inside it are
+(`AttachmentsInput`, `AttachmentChips` from `sanity-plugin-easy-sections`, configured by the plugin's `attachments`
+option). Template: `<skill>/assets/studio/GenerateSectionField.tsx`.
 
 1. Copy it next to the section type's schema (or where the Studio keeps its custom inputs), named the way the project
    names components. Fill `__INSTANCE__` (empty string unless the Blueprint and the plugin use an instance). Keep the

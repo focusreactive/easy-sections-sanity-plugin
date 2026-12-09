@@ -14,7 +14,7 @@ Output contract:
 - Static markup: no <script>, no <style>, no style attributes, no interactive widgets.
 - Classes only from the site's design system below. No class names of your own. No arbitrary values in brackets unless the site's own code uses that exact class.
 - Images: use exactly the image URLs the request gives, each as the src of an <img> with a real alt. When the request names an image without a URL, pick one from the image list by what it shows. If nothing fits, write <img data-image="name" data-slot data-aspect="W:H" alt="…"> instead.
-- Links and buttons: <a href="#" data-link="name">, styled like the site's own buttons and links. A label that varies goes in <span data-text="name-label"> inside it.
+- Links and buttons: <a href="#" data-link="name">, styled like the site's own buttons and links; when the request gives the page a link points to, its path goes in href instead of #. A label that varies goes in <span data-text="name-label"> inside it.
 - Marks for the editor: data-text="name" on each plain text element; data-richtext="name" with the rich text class on body text containers (<p>, <ul>, <ol> inside); data-image="name" on content images; data-link="name" on every <a>; data-group="name" on each repeated item (the same mark names inside every item; groups never nest); data-required on fields the section cannot do without. Names are short kebab-case and unique in the section (or in one item). Fixed text such as step numbers stays unmarked.
 - Copy: write all copy in the copy language given below; use the request's own text for the elements it gives (translated into the copy language when the request is written in another language, unless the request asks for its own language); for elements it names without text, write short realistic copy.
 - Match the examples' details: spacing, type sizes, borders, card anatomy, guide lines, how images are shown.
@@ -141,8 +141,12 @@ function addUsage(acc, r) {
   return acc
 }
 
-/** `source` (optional): the HTML of an existing section to change; the result is its new version (edit mode). */
-export async function generateSection({ ds, brief, source, variant = 'repair', env = process.env, onProgress = () => {} }) {
+/**
+ * `source` (optional): the HTML of an existing section to change; the result is its new version (edit mode).
+ * `images` (optional): picked images ({ url, mimeType }) the model also sees, so it places them and writes their alt by
+ * what they show. SVGs are left out (models take raster images only).
+ */
+export async function generateSection({ ds, brief, source, images = [], variant = 'repair', env = process.env, onProgress = () => {} }) {
   retryLog.length = 0
   const { model, provider, id } = modelFor(env)
   const lint = await makeLinter(ds)
@@ -153,7 +157,13 @@ export async function generateSection({ ds, brief, source, variant = 'repair', e
   const content = edit
     ? `The section's current HTML:\n\n${source}\n\nWhat to change:\n\n${brief}\n\nWrite the whole changed HTML of the section.`
     : `The request:\n\n${brief}\n\nWrite the section's HTML.`
-  const messages = [{ role: 'user', content }]
+  const seen = images.filter((im) => im?.url && im.mimeType !== 'image/svg+xml').slice(0, 12)
+  const messages = [{
+    role: 'user',
+    content: seen.length
+      ? [{ type: 'text', text: `${content}\n\nThe picked images follow, in the order of the image list.` }, ...seen.map((im) => ({ type: 'image', image: new URL(`${im.url}?w=1024&fit=max&fm=jpg`), mediaType: 'image/jpeg' }))]
+      : content,
+  }]
   const opts = { model, system, maxOutputTokens: 12000, temperature: 0.3 }
   const first = variant === 'doc'
     ? await generateText({ ...opts, messages })

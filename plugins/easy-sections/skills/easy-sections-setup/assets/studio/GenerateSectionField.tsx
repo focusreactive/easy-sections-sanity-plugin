@@ -5,11 +5,15 @@
 // When a section is picked, the field offers "Change this section": the request carries `basedOn` (the picked section),
 // the Function makes a new version as a new document (the old one stays as it is on other pages), and the field picks
 // it. "Back to previous version" picks the section the current one was made from (its `basedOn`).
+// Under the prompt, "Attach:" adds images, documents, links (pages) and reference sections for the section to use; the
+// pickers come from the plugin (`AttachmentsInput`, plugin options `attachments`), the request carries them in
+// `attachments`, and the Function turns them into the model's input.
 //
 // Placeholders the setup skill fills: __INSTANCE__ (empty string unless the Blueprint and the plugin use an instance).
 import { Box, Button, Card, Flex, Spinner, Stack, Text, TextArea } from "@sanity/ui";
 import { useEffect, useRef, useState } from "react";
 import { set, useClient, type ObjectFieldProps, type Reference } from "sanity";
+import { AttachmentChips, AttachmentsInput, type EasySectionAttachment } from "sanity-plugin-easy-sections";
 
 const API_VERSION = "2025-01-01";
 const REQUEST_TYPE = "easySectionRequest";
@@ -32,6 +36,7 @@ const clock = (ms: number) => {
 export function GenerateSection({ onPick, readOnly, basedOn, onCancel }: { onPick: (id: string) => void; readOnly?: boolean; basedOn?: string; onCancel?: () => void }) {
   const client = useClient({ apiVersion: API_VERSION });
   const [prompt, setPrompt] = useState("");
+  const [attachments, setAttachments] = useState<EasySectionAttachment[]>([]);
   const [requestId, setRequestId] = useState<string | null>(null);
   const [startedAt, setStartedAt] = useState(0);
   const [status, setStatus] = useState<Request["status"]>();
@@ -80,6 +85,7 @@ export function GenerateSection({ onPick, readOnly, basedOn, onCancel }: { onPic
         brief: prompt.trim(),
         ...(basedOn ? { basedOn: { _type: "reference", _ref: basedOn, _weak: true } } : {}),
         ...(INSTANCE ? { instance: INSTANCE } : {}),
+        ...(attachments.length ? { attachments } : {}),
       });
       setStartedAt(Date.now());
       setNow(Date.now());
@@ -105,6 +111,7 @@ export function GenerateSection({ onPick, readOnly, basedOn, onCancel }: { onPic
               {prompt.trim()}
             </Text>
           </Card>
+          <AttachmentChips value={attachments} />
           <Text size={1} muted>
             {basedOn
               ? "Generation takes 1–2 minutes. If you leave, the field keeps the current version; the new one appears in the section search when it is ready."
@@ -138,6 +145,7 @@ export function GenerateSection({ onPick, readOnly, basedOn, onCancel }: { onPic
           onChange={(e) => setPrompt(e.currentTarget.value)}
           data-easy-sections-field-prompt
         />
+        <AttachmentsInput value={attachments} onChange={setAttachments} readOnly={readOnly} />
         <Flex align="center" gap={3}>
           <Button
             fontSize={1}

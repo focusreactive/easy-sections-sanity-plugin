@@ -124,7 +124,10 @@ flowchart LR
   for previews. Re-run the extraction when the design changes; no redeploy is needed.
 - **The Studio plugin** adds two document types and the Easy Sections tool: a prompt box, the live status, recent
   requests with time and model cost, and a preview of the result in light and dark themes, desktop and mobile. A
-  result can be refined with a follow-up prompt; the preview shows the new version next to the previous one.
+  result can be refined with a follow-up prompt; the preview shows the new version next to the previous one. Next to
+  the prompt, the editor can attach what the section should use: images from the dataset, content documents (their
+  content becomes the section's copy), pages to link to (their paths become the hrefs) and existing generated sections
+  as references for the look.
 - **The Function** runs on every new request. Its model, provider and key are environment variables of the Function,
   never stored in code or in the dataset.
 - **The site** renders the generated section through its own renderer, inside its own section wrapper. New sections'
@@ -152,6 +155,12 @@ the change, with the rule to change only what is asked and keep the classes, cop
 result is a new document with `basedOn` (the source section) and `version` (the source's version + 1). Fields that
 the new version dropped are listed in the request's note.
 
+Attachments (`attachments` on the request) go after the prompt as compact text: each image's URL, size and alt
+(the model also sees the images, so it places them and writes the alt by what they show); each document's fields as
+JSON without system fields, with images as URLs and references as their titles; each page's title and path; each
+reference section's HTML. Limits keep the cost bounded: 12 images, 6 documents (4,000 characters each), 12 links,
+3 reference sections (10,000 characters each). Attachments that are missing or over a limit are listed in the note.
+
 Rate limits and credit errors from the provider are retried with a back-off.
 
 ## Configuration
@@ -164,8 +173,9 @@ Function environment variables, set with `npx sanity functions env add <function
 | `SECTION_MODEL_PROVIDER` | `openrouter` (or `anthropic`, `openai`) |
 | `SECTION_MODEL` | `anthropic/claude-opus-5.5` (`claude-opus-5-5` with `anthropic`; required with `openai`) |
 | `EASY_SECTIONS_TARGET_TYPE` | `generatedSection` |
+| `SECTION_IMAGE_INPUT` | on; `false` sends attached images as URLs only, not as image input to the model |
 
-Plugin options: `easySections({ targetType, defineTargetType, apiVersion, instance })`. See the
+Plugin options: `easySections({ targetType, defineTargetType, apiVersion, instance, attachments })`. See the
 [package README](packages/sanity-plugin-easy-sections/README.md).
 
 Model choice: Opus 5.5 is the default and gives the best sections (30–85 s and $0.16–0.27 per section in our tests).
@@ -183,6 +193,9 @@ gaps:
 - Refining a section (a follow-up prompt that makes a new version) needs the Function and the Blueprint of this
   version: an install made before it must update both (see the setup skill's `references/function.md`). Checked on
   the Function code with real sections and lint; not yet run end to end in a Studio.
+- Attachments (images, documents, links, reference sections next to the prompt) need the Function and the Blueprint
+  of this version too. Checked on the Function code with real attachments, lint and three runs; not yet run end to end
+  in a Studio.
 - The Function is copied into your project; updating means copying the new version and redeploying.
 
 ## Development

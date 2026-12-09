@@ -37,4 +37,24 @@ Expect `status: done` in 30–90 s, `lintErrors: 0`, a `result` reference. Exit 
    A result without `basedOn` means the deployed Function or Blueprint is older than this version: update both
    (`references/function.md`, "Update an existing install").
 
+7. Attachments (a fourth generation; the same permission). Pick one of each kind from the dataset: an image asset, a
+   content document of a `documentTypes` type with a name and a text (a team member, a testimonial), a page of a
+   `pageTypes` type and its path as the site routes it, and an existing generated section. In the prompt box of an
+   empty item: write "A section about <the document's subject>: its text, the image, and a button to <the page>.
+   Look like the attached section.", then "Attach:" → Images, Documents, Links, Reference sections, one each, and
+   Generate. While it runs, the chips show under the prompt. Without a browser tool, run the same through the script:
+
+   ```bash
+   node <skill>/assets/request.mjs --project=<projectId> --dataset=<dataset> --instance=<instance or omit> \
+     --prompt="…" --out=out/easy-sections/attachments.html \
+     --attachments='[{"kind":"image","ref":"<image asset id>"},{"kind":"document","ref":"<document id>","title":"<title>"},{"kind":"link","ref":"<page id>","title":"<title>","path":"<path>"},{"kind":"section","ref":"<section id>","title":"<name>"}]'
+   ```
+
+   Expect in the result: the image's CDN URL as an `<img src>` with an alt that describes it; the document's own
+   texts (names, quote, numbers) instead of invented copy; the page's path as the `href` of the button; the layout
+   and card anatomy of the reference section, with new copy; `lintErrors: 0`; no note about missing attachments. A
+   result that ignores all four means the deployed Function or Blueprint is older than this version (see
+   `references/function.md`, "Update an existing install"). In Studio → "Easy Sections", the request shows the four
+   attachments as chips.
+
 Record `verify` done with the request id, time and the page URL.

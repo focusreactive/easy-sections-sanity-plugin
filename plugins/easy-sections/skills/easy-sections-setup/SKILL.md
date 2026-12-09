@@ -53,6 +53,8 @@ Run these probes in parallel, read-only, then record each result as a fact. Deta
 5. Styling: Tailwind v4 (CSS-first, `@import "tailwindcss"`), Tailwind v3 (config file), or other.
 6. An existing generated-section integration: a document type holding generated HTML and a page-builder section that
    references it.
+7. Attachments: the document types that are pages of the site and how their path is built (`pageRoutes`), and the
+   content document types a section could be built from (`contentTypes`). They fill the plugin's `attachments` option.
 
 ## Mode
 
@@ -109,6 +111,7 @@ Project: <repo name>  Sanity: <projectId>/<dataset>  Studio: <path>  Framework: 
 Design system: <size, files, examples> | not written
 Function: <stack name>, <function name>, model <provider/model> | not deployed
 Plugin: <targetType>, instance <name or none>, prompt box on <section type>.<field> | not installed
+Attachments: documents <types or all>, pages <type → path, …> | defaults
 Site side: installed | existing | skipped
 Test: <request id> <status> in <seconds> s, <lint errors> lint errors, page <url> | not run
 Model: <model id>; change it with `npx @sanity/cli@8.37.1 functions env add <function name> SECTION_MODEL <id>`

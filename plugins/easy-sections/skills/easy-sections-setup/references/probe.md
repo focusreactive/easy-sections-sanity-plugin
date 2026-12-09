@@ -17,6 +17,8 @@ Read files and run read-only commands only. When a file cannot be read (a permis
 | `styling` | `@import "tailwindcss"` in a CSS file → `tailwind-v4`; `tailwind.config.*` → `tailwind-v3`; else `other` |
 | `cssEntry` | the CSS file the site imports globally (where an `@source` line goes) |
 | `existingIntegration` | a document type with an `html` field used by a page-builder section |
+| `pageRoutes` | the document types that are pages of the site (they have a route) and how the route builds each one's path from the document: the slug field, a prefix (`/blog/<slug>`), a locale segment. Read the router (`app/[...slug]`, `app/blog/[slug]`), the page query and the Presentation `resolve` locations if any. Record as `type → GROQ path expression`, for example `page → slug.current`, `article → "/blog/" + slug.current` |
+| `contentTypes` | the content document types a section could be built from (team members, testimonials, case studies, products, posts, events); leave out settings, navigation, header, footer, redirects, forms and other singletons |
 
 Mode rule (record the reason with `decision`):
 

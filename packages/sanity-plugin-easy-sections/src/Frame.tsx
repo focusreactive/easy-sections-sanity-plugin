@@ -177,7 +177,7 @@ export function Frame({ srcDoc, width, room, selected, onSelect, focused, onLoad
           {hover ? `${hover.label} · ${hover.size}` : selected.length ? `${selected.length} selected` : "Click an element to select it"}
         </Text>
       </Flex>
-      <div style={{ width: width * scale, height: height * scale, overflow: "hidden", borderRadius: 6, boxShadow: "0 1px 2px rgb(20 26 33 / 0.06), 0 6px 20px rgb(20 26 33 / 0.12)", background: "#fff" }}>
+      <div style={{ width: width * scale, height: height * scale, overflow: "hidden", borderRadius: 0, boxShadow: "0 0 0 1px rgb(20 26 33 / 0.16)", background: "#fff" }}>
         <iframe
           ref={iframe}
           data-easy-sections-frame

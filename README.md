@@ -30,11 +30,18 @@ In `fresh` mode the skill adds the section type and the renderer to a site that 
 The editor can also generate right on the page: an empty generated-section item in the page builder shows a prompt
 box, and the item picks the new section when it is ready. The skill adds this box to the project's Studio.
 
-To change a generated section, the editor writes what to change ("make the cards three columns", "a shorter
-heading", "add a button"): under a picked section with **Change this section**, or in the tool with **Refine**. The
-result is a new version of the section, a new document: the old version stays as it is on the pages that use it, and
-**Back to previous version** picks it again. The new version keeps the field names, so the page's content stays in
-place.
+To change a generated section, the editor opens it in the Easy Sections tool (**Open in Easy Sections** under a
+picked section on the page, or a result in the tool's list), writes what to change ("make the cards three columns",
+"a shorter heading", "add a button") and presses **Refine**. The result is a new version of the section, a new
+document next to the old one: the old version stays as it is on the pages that use it. The new version keeps the
+field names, so the page's content stays in place.
+
+To put a refined version on the pages, the tool's **Apply this version** block lists the documents that use any
+earlier version of the section (the original and every version between), each a link to its Studio form. **Apply**
+points every such reference in those documents to the selected version. It writes drafts only (the existing draft,
+or a new one made from the published document) and never publishes: the editor reviews and publishes each document.
+The block shows per document whether it changed, was skipped (already on this version) or failed, and why. The editor
+can also pick the new version by hand in a page item's reference field.
 
 ![Two generated sections on a page, 1440 px](docs/images/section-on-page.jpg)
 

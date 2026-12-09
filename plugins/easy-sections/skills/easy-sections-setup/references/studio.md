@@ -38,11 +38,12 @@ easySections({
 
 Editors generate a section right where they place it: while the page-builder section's reference field has no
 generated section picked, the field shows "Describe the section" and Generate, and picks the result when it is done.
-Once a section is picked, the field shows "Change this section" under the picker: the editor writes what to change,
-the Function makes a new version (a new document with `basedOn` and `version` + 1; the old one stays as it is on other
-pages), and the field picks it. "Back to previous version" picks the section the current one was made from.
-Under the prompt, "Attach:" adds images, documents, links and reference sections; the request carries them, both for a
-new section and for a change. The box is project code, not a plugin export; the attachment pickers inside it are
+Once a section is picked, the field shows only a link "Open in Easy Sections" under the picker. Changes to a section
+are made in the tool: the link opens the section there with its preview and Refine ready, also for a section no
+request in the tool made. The link comes from the plugin (`OpenInEasySections`; `useEasySectionsLink(id)` gives the
+bare URL), so the template does not hardcode the tool's path. The URL is the Studio intent
+`<studio base path>/intent/easy-sections/id=<section id>`, which opens `<studio base path>/easy-sections/section/<section id>`.
+Under the prompt, "Attach:" adds images, documents, links and reference sections; the request carries them. The box is project code, not a plugin export; the attachment pickers inside it are
 (`AttachmentsInput`, `AttachmentChips` from `sanity-plugin-easy-sections`, configured by the plugin's `attachments`
 option). Template: `<skill>/assets/studio/GenerateSectionField.tsx`.
 
@@ -55,8 +56,8 @@ option). Template: `<skill>/assets/studio/GenerateSectionField.tsx`.
      - `fresh`: the `section` field of the section type the skill adds (`easy-section.schema.ts`).
    - The field already has a `components.field` (a custom field that shows a preview, for example): keep that
      component and add the lines marked "Easy Sections" from `<skill>/assets/studio/ExistingFieldExample.tsx`: the
-     import, `GenerateSection` above `props.renderDefault(props)` only while `props.value?._ref` is empty, and
-     `ChangeSection` right under `props.renderDefault(props)` only while it is set. Do not copy the example file itself. If the component already renders an older in-page generator, put `GenerateSection`
+     imports, `GenerateSection` above `props.renderDefault(props)` only while `props.value?._ref` is empty, and
+     `OpenInEasySections` right under `props.renderDefault(props)` only while it is set. Do not copy the example file itself. If the component already renders an older in-page generator, put `GenerateSection`
      in its place and leave the old files in the project for the user to remove; say so in the report.
 3. `integrated`: add a `basedOn` field to the existing generated-section document type, so Studio shows where a
    version came from instead of an "unknown field" warning (`fresh` with `defineTargetType: true` has it already):

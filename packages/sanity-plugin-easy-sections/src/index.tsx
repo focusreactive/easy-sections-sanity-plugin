@@ -1,7 +1,9 @@
 import { definePlugin } from "sanity";
+import { route } from "sanity/router";
 
 import { EasySectionsSettings, type AttachmentOptions } from "./attachments";
 import { EasySectionsTool } from "./EasySectionsTool";
+import { EASY_SECTIONS_INTENT } from "./link";
 import { designSystemType, minimalSectionType, requestType } from "./schema";
 
 function SectionsIcon() {
@@ -40,6 +42,10 @@ export const easySections = definePlugin<EasySectionsOptions | void>((options) =
         name: "easy-sections",
         title: "Easy Sections",
         icon: SectionsIcon,
+        // `/section/<id>` opens a generated section (the "Open in Easy Sections" link from a page field).
+        router: route.create("/", [route.create("/section/:section")]),
+        canHandleIntent: (intent) => intent === EASY_SECTIONS_INTENT,
+        getIntentState: (_intent, params) => ({ section: params.id }),
         component: () => <EasySectionsTool apiVersion={apiVersion} targetType={targetType} instance={options?.instance} />,
       },
     ],
@@ -49,3 +55,4 @@ export const easySections = definePlugin<EasySectionsOptions | void>((options) =
 export { previewDocument } from "./preview";
 export { ATTACHMENT_LIMITS, AttachmentChips, AttachmentsInput, attachmentSummary, type AttachmentKind, type AttachmentOptions, type EasySectionAttachment } from "./attachments";
 export { DESIGN_SYSTEM_ID, DESIGN_SYSTEM_TYPE, REQUEST_TYPE } from "./schema";
+export { EASY_SECTIONS_INTENT, OpenInEasySections, useEasySectionsLink } from "./link";

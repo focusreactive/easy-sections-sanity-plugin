@@ -61,7 +61,7 @@ variable name; do not ask where the key is. Continue the other steps, and set th
 ## Update an existing install
 
 The Function and the Blueprint are copied into the project, so a new plugin version does not change them. An install
-made before the refine feature ("Change this section", "Refine") must update both, or a refine request makes a new,
+made before the refine feature ("Refine" in the tool) must update both, or a refine request makes a new,
 unrelated section:
 
 Attachments (images, documents, links and reference sections next to the prompt) need the same update: an older
@@ -73,7 +73,7 @@ Function ignores them and generates from the prompt alone.
    `projection: '{_id, brief, variant, model, provider, instance, basedOn, attachments}'`. (The new Function reads
    `attachments` from the request itself when the projection lacks it, but keep the Blueprint in step.)
 3. Update the Studio plugin to the same version, and the prompt box: copy the new `GenerateSectionField.tsx` (or add
-   the `ChangeSection` lines to the project's own field component, `references/studio.md`). The new template imports
+   the `OpenInEasySections` line to the project's own field component, `references/studio.md`). The new template imports
    the attachment pickers from the plugin, so it needs the plugin of the same version. Fill the plugin's `attachments`
    option from the probe (`references/studio.md`).
 4. Redeploy (hard stop: ask before): `npx @sanity/cli@8.37.1 blueprints deploy` in `sanity-functions/`. The Function

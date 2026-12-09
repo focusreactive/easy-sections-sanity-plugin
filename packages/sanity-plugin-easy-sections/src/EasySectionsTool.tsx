@@ -1,8 +1,9 @@
 import { Badge, Box, Button, Card, Flex, Heading, Stack, Text, TextArea } from "@sanity/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { IntentLink } from "sanity/router";
+import { IntentLink, useRouter } from "sanity/router";
 import { useClient } from "sanity";
 
+import { ApplyVersion } from "./ApplyVersion";
 import { AttachmentChips, AttachmentsInput, attachmentSummary, type EasySectionAttachment } from "./attachments";
 import { previewDocument, type SectionDoc } from "./preview";
 import { DESIGN_SYSTEM_ID, REQUEST_TYPE } from "./schema";
@@ -21,9 +22,12 @@ type Request = {
   result?: { _ref: string };
   basedOn?: { _ref: string };
   attachments?: EasySectionAttachment[];
+  /** Set when the tool opened a section by link and no request made it: the section's own name and version. */
+  section?: { name?: string; version?: number };
 };
 
 const LIST = `*[_type == $type && !(_id in path("drafts.**")) && select(defined($instance) => instance == $instance, !defined(instance))] | order(_createdAt desc)[0...30]{_id, _createdAt, brief, status, error, notes, model, modelMs, lintErrors, usage, result, basedOn, attachments}`;
+const LINKED_REQUEST = `*[_type == $type && result._ref == $id && !(_id in path("drafts.**"))] | order(_createdAt desc)[0]{_id, _createdAt, brief, status, error, notes, model, modelMs, lintErrors, usage, result, basedOn, attachments}`;
 const TONES: Record<string, "default" | "primary" | "positive" | "critical" | "caution"> = { queued: "default", running: "primary", done: "positive", failed: "critical" };
 
 export type ToolOptions = { apiVersion: string; targetType: string; instance?: string };
@@ -146,18 +150,53 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
     return () => sub.unsubscribe();
   }, [client, load, instance]);
 
+  // Opened by link (`/section/<id>`, the "Open in Easy Sections" intent): show that section with Refine ready. The
+  // request that made it when there is one (also older than the list), otherwise the section on its own.
+  const router = useRouter();
+  const linkedSection = (router.state as { section?: string }).section ?? null;
+  const [linked, setLinked] = useState<Request | null>(null);
+  useEffect(() => {
+    setLinked(null);
+    if (!linkedSection) return;
+    let live = true;
+    void Promise.all([
+      client.fetch<Request | null>(LINKED_REQUEST, { type: REQUEST_TYPE, id: linkedSection }),
+      client.fetch<{ _id: string; name?: string; version?: number; basedOn?: { _ref: string } } | null>(`*[_id == $id][0]{_id, name, version, basedOn}`, { id: linkedSection }),
+    ]).then(([request, section]) => {
+      if (!live) return;
+      const view: Request = request
+        ? request
+        : section
+          ? { _id: `section.${section._id}`, _createdAt: "", status: "done", result: { _ref: section._id }, basedOn: section.basedOn, section: { name: section.name, version: section.version } }
+          : { _id: `section.${linkedSection}`, _createdAt: "", status: "failed", error: `No generated section with the id ${linkedSection}.`, section: {} };
+      setLinked(view);
+      setSelected(view._id);
+    });
+    return () => {
+      live = false;
+    };
+  }, [client, linkedSection]);
+  // Picking a request in the list, or a new one, leaves the linked section's URL.
+  const select = useCallback(
+    (id: string) => {
+      setSelected(id);
+      if (linkedSection) router.navigate({});
+    },
+    [linkedSection, router],
+  );
+
   const submit = useCallback(async () => {
     setBusy(true);
     try {
       const doc = await client.create({ _type: REQUEST_TYPE, brief: prompt.trim(), ...(instance ? { instance } : {}), ...(attachments.length ? { attachments } : {}) });
-      setSelected(doc._id);
+      select(doc._id);
       setPrompt("");
       setAttachments([]);
       await load();
     } finally {
       setBusy(false);
     }
-  }, [client, prompt, attachments, load]);
+  }, [client, prompt, attachments, load, select]);
 
   // Refine: a new request on the selected result; the Function makes a new version, the old section stays as it is.
   const refine = useCallback(
@@ -165,7 +204,7 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
       setBusy(true);
       try {
         const doc = await client.create({ _type: REQUEST_TYPE, brief: change.trim(), basedOn: { _type: "reference", _ref: sectionId, _weak: true }, ...(instance ? { instance } : {}), ...(changeAttachments.length ? { attachments: changeAttachments } : {}) });
-        setSelected(doc._id);
+        select(doc._id);
         setChange("");
         setChangeAttachments([]);
         await load();
@@ -173,10 +212,10 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
         setBusy(false);
       }
     },
-    [client, change, changeAttachments, instance, load],
+    [client, change, changeAttachments, instance, load, select],
   );
 
-  const current = requests.find((r) => r._id === selected) ?? null;
+  const current = requests.find((r) => r._id === selected) ?? (linked && linked._id === selected ? linked : null);
   const parent = current?.basedOn ? (requests.find((r) => r.result?._ref === current.basedOn?._ref) ?? null) : null;
 
   return (
@@ -219,7 +258,7 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
                 border
                 tone={r._id === selected ? "primary" : "default"}
                 style={{ cursor: "pointer" }}
-                onClick={() => setSelected(r._id)}
+                onClick={() => select(r._id)}
               >
                 <Stack gap={2}>
                   <Flex gap={2} align="center">
@@ -251,19 +290,31 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
       <Box flex={1} padding={4} style={{ overflow: "auto" }}>
         {current ? (
           <Stack gap={4}>
-            <Flex gap={3} align="center">
-              <StatusBadge status={current.status} />
-              <Text size={1} muted>
-                {current.status === "done" ? `${seconds(current.modelMs)} · ${current.lintErrors ?? 0} lint errors · $${Number(current.usage?.cost ?? 0).toFixed(3)}` : current.status === "failed" ? "" : "Generating…"}
-              </Text>
-            </Flex>
+            {current.section ? (
+              <Stack gap={2}>
+                <Text size={1} weight="medium">
+                  {current.section.name || "Generated section"}
+                  {current.section.version ? ` (v${current.section.version})` : ""}
+                </Text>
+                <Text size={1} muted>
+                  Opened by link. No request in this tool made this section; refine it below.
+                </Text>
+              </Stack>
+            ) : (
+              <Flex gap={3} align="center">
+                <StatusBadge status={current.status} />
+                <Text size={1} muted>
+                  {current.status === "done" ? `${seconds(current.modelMs)} · ${current.lintErrors ?? 0} lint errors · $${Number(current.usage?.cost ?? 0).toFixed(3)}` : current.status === "failed" ? "" : "Generating…"}
+                </Text>
+              </Flex>
+            )}
             {current.basedOn ? (
               <Text size={1} muted>
                 Change of{" "}
                 {parent ? (
                   <a href="#" onClick={(e) => {
                       e.preventDefault();
-                      setSelected(parent._id);
+                      select(parent._id);
                     }}>
                     {String(parent.brief ?? "").slice(0, 80) || "the previous request"}
                   </a>
@@ -305,6 +356,7 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
                 </Flex>
               </Stack>
             ) : null}
+            {current.status === "done" && current.result?._ref ? <ApplyVersion key={current.result._ref} sectionId={current.result._ref} targetType={targetType} apiVersion={apiVersion} /> : null}
             {current.status === "done" ? <Preview key={current._id} request={current} targetType={targetType} apiVersion={apiVersion} /> : null}
           </Stack>
         ) : (

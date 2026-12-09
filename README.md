@@ -142,8 +142,10 @@ flowchart LR
   per generated section, and a section editor with the preview at four widths and every theme, the section's fields,
   click-to-select, a prompt that makes the next version, a version picker and Apply. Next to
   the prompt, the editor can attach what the section should use: images from the dataset, content documents (their
-  content becomes the section's copy), pages to link to (their paths become the hrefs) and existing generated sections
-  as references for the look.
+  content becomes the section's copy), pages to link to or any other address (their paths become the hrefs) and
+  existing generated sections as references for the look. Each picker is a grid of cards with the Studio's own
+  previews (the rendered section for a reference), filters by type with counts, search and keyboard navigation; what
+  is attached shows as chips with thumbnails above the prompt.
 - **The Function** runs on every new request. Its model, provider and key are environment variables of the Function,
   never stored in code or in the dataset.
 - **The site** renders the generated section through its own renderer, inside its own section wrapper. New sections'

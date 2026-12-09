@@ -3,52 +3,17 @@
 // still generating, or whose generation failed, shows as a card of its own until the section exists.
 
 import { Badge, Box, Button, Card, Flex, Heading, Spinner, Stack, Text, TextArea } from "@sanity/ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useClient } from "sanity";
 
 import { AttachmentsInput, attachmentSummary, type EasySectionAttachment } from "./attachments";
 import { chainsOf, type Chain } from "./chains";
-import { clock, isActive, useSection, when, type Request } from "./data";
-import { previewDocument } from "./preview";
+import { clock, isActive, when, type Request } from "./data";
 import { REQUEST_TYPE } from "./schema";
+import { SectionThumb } from "./SectionThumb";
 
 const FAILED_SHOWN_MS = 24 * 3600_000;
 const THUMB_HEIGHT = 200;
-
-/** The latest version's preview, loaded when the card scrolls into view. */
-function Thumb({ id, apiVersion, theme }: { id: string; apiVersion: string; theme: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-  const [w, setW] = useState(360);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setSeen(true), { rootMargin: "300px" });
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    io.observe(el);
-    ro.observe(el);
-    return () => {
-      io.disconnect();
-      ro.disconnect();
-    };
-  }, []);
-  const doc = useSection(apiVersion, seen ? id : null);
-  const srcDoc = useMemo(() => (doc ? previewDocument(doc, theme as "light" | "dark") : null), [doc, theme]);
-  const scale = w / 1440;
-  return (
-    <div ref={box} style={{ height: THUMB_HEIGHT, overflow: "hidden", position: "relative", background: "var(--card-muted-bg-color, #f3f5f7)" }}>
-      {srcDoc ? (
-        <iframe
-          title="Preview"
-          srcDoc={srcDoc}
-          tabIndex={-1}
-          scrolling="no"
-          style={{ width: 1440, minWidth: 1440, maxWidth: "none", flex: "none", height: THUMB_HEIGHT / scale, border: 0, display: "block", transform: `scale(${scale})`, transformOrigin: "0 0", pointerEvents: "none", background: "#fff" }}
-        />
-      ) : null}
-    </div>
-  );
-}
 
 function SectionCard({ chain, brief, busy, apiVersion, theme, onOpen }: { chain: Chain; brief?: string; busy: boolean; apiVersion: string; theme: string; onOpen: () => void }) {
   const n = chain.versions.length;
@@ -67,7 +32,7 @@ function SectionCard({ chain, brief, busy, apiVersion, theme, onOpen }: { chain:
       }}
       style={{ cursor: "pointer", display: "flex", flexDirection: "column" }}
     >
-      <Thumb id={chain.latest._id} apiVersion={apiVersion} theme={theme} />
+      <SectionThumb id={chain.latest._id} apiVersion={apiVersion} theme={theme} height={THUMB_HEIGHT} />
       <Card borderTop padding={3} flex={1}>
         <Stack gap={3}>
           <Flex gap={2} align="flex-start" justify="space-between">

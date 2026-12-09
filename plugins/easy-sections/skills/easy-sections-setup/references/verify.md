@@ -55,7 +55,10 @@ Expect `status: done` in 30–90 s, `lintErrors: 0`, a `result` reference. Exit 
    `pageTypes` type and its path as the site routes it, and an existing generated section. In the prompt box of an
    empty item: write "A section about <the document's subject>: its text, the image, and a button to <the page>.
    Look like the attached section.", then "Attach:" → Images, Documents, Links, Reference sections, one each, and
-   Generate. While it runs, the chips show under the prompt. Without a browser tool, run the same through the script:
+   Generate. In each picker check: cards with a thumbnail (the document's own preview media, the section's render),
+   a picked card has a ring and a check, the type chips and search narrow the grid, scrolling to the end loads more,
+   and a fourth reference section is refused with "At most 3". After "Use", the chips with thumbnails show under the
+   prompt, also while it runs. Without a browser tool, run the same through the script:
 
    ```bash
    node <skill>/assets/request.mjs --project=<projectId> --dataset=<dataset> --instance=<instance or omit> \

@@ -6,12 +6,13 @@
 // The request stores them as small objects (`ref` is the picked document's id); the Function resolves them into text
 // for the model. The plugin does not know the project's schema: the pickers work on any document type, and the plugin
 // options (`attachments`) narrow them.
-import { Box, Button, Card, Dialog, Flex, Select, Spinner, Stack, Text, TextInput } from "@sanity/ui";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useClient, useSchema, type ObjectSchemaType, type SchemaType } from "sanity";
+import { Badge, Box, Button, Card, Dialog, Flex, Spinner, Stack, Text, TextInput } from "@sanity/ui";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Preview, useClient, useSchema, type ObjectSchemaType, type SchemaType } from "sanity";
 
-import { previewDocument, type SectionDoc } from "./preview";
+import { chainsOf, type SectionMeta } from "./chains";
 import { DESIGN_SYSTEM_TYPE, REQUEST_TYPE } from "./schema";
+import { SectionThumb } from "./SectionThumb";
 
 export type AttachmentKind = "image" | "document" | "link" | "section";
 
@@ -78,27 +79,86 @@ export function attachmentSummary(value?: EasySectionAttachment[] | null): strin
     .join(" · ");
 }
 
-/** The attachments as chips; with `onChange`, each chip has a remove button. */
+/** The document types of picked documents and pages, for their Studio previews in the chips. */
+function useTypesOf(ids: string[]) {
+  const { apiVersion } = useSettings();
+  const client = useClient({ apiVersion });
+  const [types, setTypes] = useState<Record<string, string>>({});
+  const key = ids.join(",");
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    client.fetch<Array<{ _id: string; _type: string }>>(`*[_id in $ids]{_id, _type}`, { ids: key.split(",") }).then((r) => live && setTypes(Object.fromEntries(r.map((d) => [d._id, d._type]))));
+    return () => {
+      live = false;
+    };
+  }, [client, key]);
+  return types;
+}
+
+/** A small tile for a chip: the image, the section's render, or a mark for a free link. */
+function ChipMedia({ a }: { a: EasySectionAttachment }) {
+  const { apiVersion } = useSettings();
+  const tile = { width: 56, height: 36, flex: "none", borderRadius: 3, overflow: "hidden", background: "var(--card-muted-bg-color, #f3f5f7)" } as const;
+  if (a.kind === "image" && a.url) return <img src={`${a.url}?w=112&h=72&fit=crop&auto=format`} alt="" style={{ ...tile, objectFit: "cover", display: "block" }} />;
+  if (a.kind === "section")
+    return (
+      <div style={tile}>
+        <SectionThumb id={a.ref} apiVersion={apiVersion} height={36} />
+      </div>
+    );
+  return (
+    <Flex align="center" justify="center" style={tile}>
+      <Text size={1} muted>
+        ↗
+      </Text>
+    </Flex>
+  );
+}
+
+/** The attachments as chips with thumbnails; with `onChange`, each chip has a remove button. */
 export function AttachmentChips({ value, onChange }: { value?: EasySectionAttachment[] | null; onChange?: (next: EasySectionAttachment[]) => void }) {
+  const schema = useSchema();
+  const docIds = (value ?? []).filter((a) => (a.kind === "document" || a.kind === "link") && !a.ref.startsWith(URL_REF)).map((a) => a.ref);
+  const types = useTypesOf(docIds);
   if (!value?.length) return null;
   return (
     <Flex gap={2} wrap="wrap" data-easy-sections-attachments>
-      {value.map((a) => (
-        <Card key={a._key} radius={2} border paddingX={2} paddingY={1} tone="transparent" data-easy-sections-attachment={a.kind}>
-          <Flex align="center" gap={2}>
-            {a.kind === "image" && a.url ? <img src={`${a.url}?w=48&h=48&fit=crop`} alt="" width={20} height={20} style={{ objectFit: "cover", borderRadius: 2 }} /> : null}
-            <Text size={0} muted>
-              {CHIP[a.kind]}
-            </Text>
-            <Text size={1} textOverflow="ellipsis" style={{ maxWidth: 260 }}>
-              {a.kind === "link" && a.path ? `${a.title} (${a.path})` : a.title}
-            </Text>
-            {onChange ? (
-              <Button fontSize={0} padding={1} mode="bleed" text="✕" aria-label={`Remove ${a.title}`} onClick={() => onChange(value.filter((x) => x._key !== a._key))} />
-            ) : null}
-          </Flex>
-        </Card>
-      ))}
+      {value.map((a) => {
+        const schemaType = types[a.ref] ? schema.get(types[a.ref]!) : undefined;
+        return (
+          <Card key={a._key} radius={2} border padding={1} tone="default" data-easy-sections-attachment={a.kind} style={{ width: 300, maxWidth: "100%" }}>
+            <Flex align="center" gap={2}>
+              {schemaType ? (
+                <Box flex={1} style={{ minWidth: 0 }}>
+                  <Preview schemaType={schemaType} value={{ _id: a.ref, _type: schemaType.name }} layout="default" />
+                </Box>
+              ) : (
+                <>
+                  <ChipMedia a={a} />
+                  <Stack gap={2} flex={1} style={{ minWidth: 0 }}>
+                    <Text size={1} weight="medium" textOverflow="ellipsis">
+                      {a.title}
+                    </Text>
+                    <Text size={0} muted textOverflow="ellipsis">
+                      {CHIP[a.kind]}
+                      {a.path ? ` · ${a.path}` : ""}
+                    </Text>
+                  </Stack>
+                </>
+              )}
+              {schemaType ? (
+                <Text size={0} muted style={{ flex: "none" }}>
+                  {a.kind === "link" ? a.path : CHIP[a.kind]}
+                </Text>
+              ) : null}
+              {onChange ? (
+                <Button fontSize={1} padding={2} mode="bleed" text="✕" aria-label={`Remove ${a.title}`} title="Remove" onClick={() => onChange(value.filter((x) => x._key !== a._key))} />
+              ) : null}
+            </Flex>
+          </Card>
+        );
+      })}
     </Flex>
   );
 }
@@ -143,34 +203,35 @@ export function AttachmentsInput({ value, onChange, readOnly }: { value: EasySec
   );
 }
 
-type PickerProps = { chosen: EasySectionAttachment[]; onClose: () => void; onDone: (next: EasySectionAttachment[]) => void };
+// ——— The picker: a dialog with search and filters on top, a grid of cards that scrolls on its own, and a footer with
+// the count and "Use". Keyboard: ↓ from the search goes to the cards, arrows move between cards, Space or Enter picks,
+// Ctrl/⌘ + Enter uses the selection, Esc closes.
 
-/** The selection inside a picker, started from what is attached; keeps the attachments' keys. */
+type PickerProps = { chosen: EasySectionAttachment[]; onClose: () => void; onDone: (next: EasySectionAttachment[]) => void };
+type Picked = Omit<EasySectionAttachment, "_key" | "_type" | "kind">;
+/** A free link (a URL or a path typed in the links picker) has this prefix in `ref`; it is no document. */
+const URL_REF = "url:";
+
+/** The selection inside a picker, started from what is attached; keeps the attachments' keys and order. */
 function useSelection(kind: AttachmentKind, chosen: EasySectionAttachment[]) {
   const [picked, setPicked] = useState(() => new Map(chosen.map((a) => [a.ref, a])));
+  const [full, setFull] = useState(false);
   const limit = ATTACHMENT_LIMITS[kind];
-  const toggle = (a: Omit<EasySectionAttachment, "_key" | "_type" | "kind">) =>
-    setPicked((m) => {
-      const next = new Map(m);
-      if (next.has(a.ref)) next.delete(a.ref);
-      else next.set(a.ref, { _key: newKey(), _type: "easySectionAttachment", kind, ...a });
-      return next;
-    });
-  return { picked, toggle, limit };
-}
-
-function PickerFooter({ count, limit, onClose, onDone, noun }: { count: number; limit: number; onClose: () => void; onDone: () => void; noun: string }) {
-  return (
-    <Flex align="center" gap={2} padding={3}>
-      <Box flex={1}>
-        <Text size={1} muted>
-          {count > limit ? `At most ${limit} ${noun}.` : `${count} selected`}
-        </Text>
-      </Box>
-      <Button mode="ghost" text="Cancel" onClick={onClose} />
-      <Button tone="primary" text="Use selected" disabled={count > limit} onClick={onDone} data-easy-sections-attach-done />
-    </Flex>
+  const toggle = useCallback(
+    (a: Picked) =>
+      setPicked((m) => {
+        const next = new Map(m);
+        if (next.has(a.ref)) next.delete(a.ref);
+        else if (next.size >= limit) {
+          setFull(true);
+          return m;
+        } else next.set(a.ref, { _key: newKey(), _type: "easySectionAttachment", kind, ...a });
+        setFull(false);
+        return next;
+      }),
+    [kind, limit],
   );
+  return { picked, toggle, limit, full };
 }
 
 /** `q`, 250 ms after it stops changing. */
@@ -183,90 +244,302 @@ function useDebounced(q: string) {
   return v;
 }
 
+const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const matchOf = (q: string) => (q.trim() ? `${q.trim()}*` : "");
+const PAGE = 48;
 
-type ImageRow = { _id: string; url: string; originalFilename?: string; title?: string; altText?: string; description?: string; width?: number; height?: number };
-const IMAGE_PAGE = 48;
+type Filter = { key: string; label: string; count?: number };
+
+function PickerShell({
+  id,
+  title,
+  q,
+  onQ,
+  placeholder,
+  filters,
+  filter,
+  onFilter,
+  top,
+  selection,
+  noun,
+  hint,
+  status,
+  more,
+  onMore,
+  onClose,
+  onDone,
+  children,
+}: {
+  id: string;
+  title: string;
+  q: string;
+  onQ: (q: string) => void;
+  placeholder: string;
+  filters?: Filter[];
+  filter?: string;
+  onFilter?: (key: string) => void;
+  top?: ReactNode;
+  selection: { picked: Map<string, EasySectionAttachment>; limit: number; full: boolean };
+  noun: [string, string];
+  hint: string;
+  /** Shown instead of the grid: loading, nothing found, an error. */
+  status?: ReactNode;
+  more?: boolean;
+  onMore?: () => void;
+  onClose: () => void;
+  onDone: () => void;
+  children: ReactNode;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const t = setTimeout(() => search.current?.focus(), 50);
+    return () => clearTimeout(t);
+  }, []);
+  // The next page when the end of the grid scrolls into view.
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !more || !onMore) return;
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && onMore(), { root: body.current, rootMargin: "400px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [more, onMore]);
+  const cards = () => [...(body.current?.querySelectorAll<HTMLElement>("[data-easy-sections-pick]:not([disabled])") ?? [])];
+  const onKey = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      if (!selection.full || selection.picked.size <= selection.limit) onDone();
+      return;
+    }
+    const list = cards();
+    if (e.target === search.current) {
+      if (e.key === "ArrowDown" && list[0]) {
+        e.preventDefault();
+        list[0].focus();
+      }
+      return;
+    }
+    const i = list.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    const top0 = list[0]!.offsetTop;
+    const cols = Math.max(1, list.filter((x) => x.offsetTop === top0).length);
+    const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols } as Record<string, number>)[e.key];
+    if (!step) return;
+    e.preventDefault();
+    if (i + step < 0) return search.current?.focus();
+    list[Math.min(list.length - 1, i + step)]?.focus();
+  };
+  const n = selection.picked.size;
+  return (
+    <Dialog
+      id={id}
+      header={title}
+      width={3}
+      onClose={onClose}
+      onKeyDown={onKey}
+      footer={
+        <Flex align="center" gap={3} padding={3}>
+          <Box flex={1}>
+            <Text size={1} muted={!selection.full}>
+              {selection.full ? `At most ${selection.limit} ${noun[1]}: remove one to pick another.` : `${n ? `${n} of at most ${selection.limit} selected. ` : ""}${hint}`}
+            </Text>
+          </Box>
+          <Button mode="ghost" text="Cancel" onClick={onClose} />
+          <Button tone="primary" text={n ? `Use ${n} ${noun[n === 1 ? 0 : 1]}` : "Use none"} onClick={onDone} data-easy-sections-attach-done />
+        </Flex>
+      }
+    >
+      <style>{`[data-easy-sections-pick]:focus-visible { outline: 2px solid var(--card-focus-ring-color); outline-offset: 2px; }`}</style>
+      <Flex direction="column" style={{ height: "min(68vh, 760px)" }} data-easy-sections-picker>
+        <Card borderBottom padding={3}>
+          <Stack gap={3}>
+            <TextInput ref={search} value={q} placeholder={placeholder} onChange={(e) => onQ(e.currentTarget.value)} clearButton={Boolean(q)} onClear={() => onQ("")} data-easy-sections-picker-search />
+            {filters?.length ? (
+              <Flex gap={1} wrap="wrap" data-easy-sections-picker-filters>
+                {filters.map((f) => (
+                  <Button
+                    key={f.key}
+                    fontSize={1}
+                    padding={2}
+                    mode={f.key === filter ? "default" : "ghost"}
+                    tone={f.key === filter ? "primary" : "default"}
+                    text={f.count === undefined ? f.label : `${f.label} · ${f.count}`}
+                    onClick={() => onFilter?.(f.key)}
+                    aria-pressed={f.key === filter}
+                  />
+                ))}
+              </Flex>
+            ) : null}
+            {top}
+          </Stack>
+        </Card>
+        <Box ref={body} flex={1} padding={3} style={{ overflow: "auto", minHeight: 0 }} data-easy-sections-picker-body>
+          {status ? (
+            <Flex justify="center" padding={5}>
+              {typeof status === "string" ? (
+                <Text size={1} muted>
+                  {status}
+                </Text>
+              ) : (
+                status
+              )}
+            </Flex>
+          ) : (
+            children
+          )}
+          {!status && more ? (
+            <Flex ref={end} justify="center" padding={4}>
+              <Spinner muted />
+            </Flex>
+          ) : null}
+        </Box>
+      </Flex>
+    </Dialog>
+  );
+}
+
+const grid = (min: number) => ({ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))`, gap: 10 }) as const;
+
+/** A card to pick: an accent ring and a check when picked. */
+function PickCard({ id, on, disabled, title, onToggle, padding = 2, children }: { id: string; on: boolean; disabled?: boolean; title?: string; onToggle: () => void; padding?: number; children: ReactNode }) {
+  return (
+    <Card
+      as="button"
+      type="button"
+      data-easy-sections-pick={id}
+      aria-pressed={on}
+      disabled={disabled}
+      title={title}
+      radius={3}
+      padding={padding}
+      border
+      tone={on ? "primary" : "default"}
+      onClick={onToggle}
+      style={{
+        position: "relative",
+        display: "block",
+        width: "100%",
+        minWidth: 0,
+        textAlign: "left",
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.55 : 1,
+        boxShadow: on ? "inset 0 0 0 2px var(--card-focus-ring-color)" : "inset 0 0 0 1px var(--card-border-color)",
+      }}
+    >
+      {children}
+      {on ? (
+        <span
+          aria-hidden
+          style={{ position: "absolute", top: 8, right: 8, width: 22, height: 22, borderRadius: 11, background: "var(--card-focus-ring-color)", color: "#fff", font: "600 13px/22px system-ui, sans-serif", textAlign: "center", boxShadow: "0 0 0 2px var(--card-bg-color)" }}
+        >
+          ✓
+        </span>
+      ) : null}
+    </Card>
+  );
+}
+
+const Mono = ({ children, accent }: { children: ReactNode; accent?: boolean }) => (
+  <Text size={1} textOverflow="ellipsis" style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", color: accent ? "var(--card-link-color, var(--card-focus-ring-color))" : undefined }}>
+    {children}
+  </Text>
+);
+
+// ——— Images
+
+type ImageRow = { _id: string; url: string; originalFilename?: string; title?: string; altText?: string; description?: string; width?: number; height?: number; extension?: string; _createdAt: string };
 
 function ImagePicker({ chosen, onClose, onDone }: PickerProps) {
   const { apiVersion } = useSettings();
   const client = useClient({ apiVersion });
-  const { picked, toggle, limit } = useSelection("image", chosen);
+  const selection = useSelection("image", chosen);
   const [q, setQ] = useState("");
   const query = useDebounced(q);
   const [rows, setRows] = useState<ImageRow[] | null>(null);
-  const [end, setEnd] = useState(IMAGE_PAGE);
+  const [end, setEnd] = useState(PAGE);
+  const [total, setTotal] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => setEnd(IMAGE_PAGE), [query]);
+  useEffect(() => {
+    setEnd(PAGE);
+    setRows(null);
+  }, [query]);
   useEffect(() => {
     let live = true;
+    const filter = `_type == "sanity.imageAsset" && ($q == "" || [originalFilename, title, altText, description] match $q)`;
     client
-      .fetch<ImageRow[]>(
-        `*[_type == "sanity.imageAsset" && ($q == "" || [originalFilename, title, altText, description] match $q)] | order(_createdAt desc)[0...$end]{_id, url, originalFilename, title, altText, description, "width": metadata.dimensions.width, "height": metadata.dimensions.height}`,
+      .fetch<{ rows: ImageRow[]; total: number }>(
+        `{"rows": *[${filter}] | order(_createdAt desc)[0...$end]{_id, _createdAt, url, extension, originalFilename, title, altText, description, "width": metadata.dimensions.width, "height": metadata.dimensions.height}, "total": count(*[${filter}])}`,
         { q: matchOf(query), end },
       )
-      .then((r) => live && setRows(r))
+      .then((r) => {
+        if (!live) return;
+        setRows(r.rows);
+        setTotal(r.total);
+      })
       .catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
     };
   }, [client, query, end]);
-  const label = (r: ImageRow) => r.altText || r.title || r.description || r.originalFilename || r._id;
+  /** The image's own words; a hashed file name says nothing, so it is no label. */
+  const label = (r: ImageRow) => r.altText || r.title || r.description || (r.originalFilename && !/^[a-f0-9]{20,}/i.test(r.originalFilename) ? r.originalFilename : "");
+  const more = Boolean(rows && total !== null && rows.length < total);
+  const onMore = useCallback(() => setEnd((n) => n + PAGE), []);
   return (
-    <Dialog
+    <PickerShell
       id="easy-sections-attach-image"
-      header="Images for the section"
-      width={3}
+      title="Images for the section"
+      q={q}
+      onQ={setQ}
+      placeholder="Search by file name, title or alt text"
+      filters={total !== null ? [{ key: "all", label: "All images", count: total }] : undefined}
+      filter="all"
+      selection={selection}
+      noun={["image", "images"]}
+      hint="Click images to choose them; the section shows them as content images."
+      status={error ?? (!rows ? <Spinner muted /> : rows.length ? undefined : "No images found.")}
+      more={more}
+      onMore={onMore}
       onClose={onClose}
-      footer={<PickerFooter count={picked.size} limit={limit} noun="images" onClose={onClose} onDone={() => onDone([...picked.values()])} />}
+      onDone={() => onDone([...selection.picked.values()])}
     >
-      <Stack gap={3} padding={3}>
-        <TextInput value={q} placeholder="Search by file name, title or alt text" onChange={(e) => setQ(e.currentTarget.value)} />
-        {error ? <Text size={1}>{error}</Text> : null}
-        {!rows ? (
-          <Spinner muted />
-        ) : rows.length ? (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8 }}>
-            {rows.map((r) => {
-              const on = picked.has(r._id);
-              return (
-                <Card
-                  key={r._id}
-                  as="button"
-                  radius={2}
-                  border
-                  padding={1}
-                  tone={on ? "primary" : "default"}
-                  style={{ cursor: "pointer", outline: on ? "2px solid var(--card-focus-ring-color)" : undefined }}
-                  onClick={() => toggle({ ref: r._id, title: label(r), url: r.url })}
-                  data-easy-sections-pick={r._id}
-                >
-                  <Stack gap={1}>
-                    <img src={`${r.url}?w=240&h=160&fit=crop`} alt="" style={{ width: "100%", aspectRatio: "3 / 2", objectFit: "cover", display: "block", borderRadius: 2 }} />
-                    <Text size={0} textOverflow="ellipsis">
-                      {label(r)}
-                    </Text>
-                    <Text size={0} muted>
-                      {r.width}×{r.height}
-                    </Text>
-                  </Stack>
-                </Card>
-              );
-            })}
-          </div>
-        ) : (
-          <Text size={1} muted>
-            No images found.
-          </Text>
-        )}
-        {rows && rows.length >= end ? <Button mode="ghost" text="Load more" onClick={() => setEnd((n) => n + IMAGE_PAGE)} /> : null}
-      </Stack>
-    </Dialog>
+      <div style={grid(160)}>
+        {(rows ?? []).map((r) => (
+          <PickCard key={r._id} id={r._id} on={selection.picked.has(r._id)} title={label(r) || r.originalFilename} padding={1} onToggle={() => selection.toggle({ ref: r._id, title: label(r) || (r.width ? `Image ${r.width}×${r.height}` : "Image"), url: r.url })}>
+            <Stack gap={2}>
+              <div
+                style={{
+                  aspectRatio: "4 / 3",
+                  borderRadius: 3,
+                  overflow: "hidden",
+                  display: "grid",
+                  placeItems: "center",
+                  background: "repeating-conic-gradient(rgb(128 128 128 / 0.14) 0 25%, transparent 0 50%) 0 0 / 14px 14px",
+                }}
+              >
+                <img src={`${r.url}?w=360&h=270&fit=max&auto=format`} alt="" loading="lazy" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", display: "block" }} />
+              </div>
+              <Stack gap={2} paddingX={1} paddingBottom={1}>
+                <Text size={1} textOverflow="ellipsis" muted={!label(r)}>
+                  {label(r) || "No alt text"}
+                </Text>
+                <Text size={0} muted textOverflow="ellipsis">
+                  {[r.width && r.height ? `${r.width}×${r.height}` : null, r.extension, day(r._createdAt)].filter(Boolean).join(" · ")}
+                </Text>
+              </Stack>
+            </Stack>
+          </PickCard>
+        ))}
+      </div>
+    </PickerShell>
   );
 }
 
-type DocType = { name: string; title: string; titleExpr: string; pathExpr: string };
-type DocRow = { _id: string; title?: unknown; path?: unknown };
+// ——— Documents and pages
+
+type DocType = { name: string; title: string; titleExpr: string; pathExpr: string; schemaType: ObjectSchemaType };
+type DocRow = { _id: string; _type: string; _updatedAt: string; title?: unknown; path?: unknown };
 
 const SIMPLE_PATH = /^[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*$/;
 
@@ -302,7 +575,7 @@ function useDocTypes(kind: "document" | "link"): DocType[] {
       : kind === "link"
         ? all.filter((t) => t.fields.some((f) => f.type.name === "slug"))
         : all;
-    return list.map((t) => ({ name: t.name, title: t.title ?? t.name, titleExpr: titleExprOf(t), pathExpr: pathExprOf(t.name, opts.pagePath) }));
+    return list.map((t) => ({ name: t.name, title: t.title ?? t.name, titleExpr: titleExprOf(t), pathExpr: pathExprOf(t.name, opts.pagePath), schemaType: t }));
   }, [schema, targetType, attachments, kind]);
 }
 
@@ -319,232 +592,251 @@ export function normalizePath(p: unknown): string | null {
   return /^(\/|https?:|mailto:|tel:|#)/.test(s) ? s : `/${s}`;
 }
 
+/** A GROQ `select()` over the types: each type's own expression. */
+const perType = (types: DocType[], expr: (t: DocType) => string) => `select(${types.map((t, i) => `_type == $t${i} => ${expr(t)}`).join(", ")})`;
+
+/** The free link row of the links picker: a URL or a path the section should link to, with an optional label. */
+function FreeLink({ onAdd }: { onAdd: (href: string, label: string) => void }) {
+  const [href, setHref] = useState("");
+  const [label, setLabel] = useState("");
+  const value = normalizePath(href);
+  const add = () => {
+    if (!value) return;
+    onAdd(value, label.trim() || value);
+    setHref("");
+    setLabel("");
+  };
+  return (
+    <Flex gap={2} align="center" data-easy-sections-free-link>
+      <Text size={1} muted style={{ flex: "none" }}>
+        Or an address:
+      </Text>
+      <Box flex={2}>
+        <TextInput
+          fontSize={1}
+          value={href}
+          placeholder="https://example.com/page or /pricing"
+          onChange={(e) => setHref(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+              e.preventDefault();
+              add();
+            }
+          }}
+        />
+      </Box>
+      <Box flex={1}>
+        <TextInput fontSize={1} value={label} placeholder="What it is (optional)" onChange={(e) => setLabel(e.currentTarget.value)} />
+      </Box>
+      <Button fontSize={1} mode="ghost" text="Add" disabled={!value} onClick={add} />
+    </Flex>
+  );
+}
+
 function DocumentPicker({ kind, chosen, onClose, onDone }: PickerProps & { kind: "document" | "link" }) {
   const { apiVersion } = useSettings();
   const client = useClient({ apiVersion });
   const types = useDocTypes(kind);
-  const { picked, toggle, limit } = useSelection(kind, chosen);
+  const selection = useSelection(kind, chosen);
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
-  const [type, setType] = useState<string>("");
+  const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
   const query = useDebounced(q);
   const [rows, setRows] = useState<DocRow[] | null>(null);
+  const [end, setEnd] = useState(PAGE);
   const [error, setError] = useState<string | null>(null);
+  const typesKey = types.map((t) => t.name).join(",");
 
+  // How many documents of each type the search finds: the filter chips' counts.
   useEffect(() => {
     if (!types.length) return setCounts({});
     let live = true;
-    const params = Object.fromEntries(types.map((t, i) => [`t${i}`, t.name]));
-    const groq = `{${types.map((t, i) => `"${i}": count(*[_type == $t${i} && ${PUBLISHED}])`).join(", ")}}`;
+    const params = { ...Object.fromEntries(types.map((t, i) => [`t${i}`, t.name])), q: matchOf(query) };
     client
-      .fetch<Record<string, number>>(groq, params)
-      .then((r) => {
-        if (!live) return;
-        const byName = Object.fromEntries(types.map((t, i) => [t.name, r[String(i)] ?? 0]));
-        setCounts(byName);
-        setType((cur) => cur || types.find((t) => byName[t.name])?.name || types[0]!.name);
-      })
+      .fetch<Record<string, number>>(`{${types.map((t, i) => `"${i}": count(*[_type == $t${i} && ${PUBLISHED} && ($q == "" || ${t.titleExpr} match $q)])`).join(", ")}}`, params)
+      .then((r) => live && setCounts(Object.fromEntries(types.map((t, i) => [t.name, r[String(i)] ?? 0]))))
       .catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
     };
-  }, [client, types]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client, typesKey, query]);
 
-  const current = types.find((t) => t.name === type);
+  const shownTypes = useMemo(() => (filter === "all" ? types : types.filter((t) => t.name === filter)), [types, filter]);
   useEffect(() => {
-    if (!current) return;
-    let live = true;
+    setEnd(PAGE);
     setRows(null);
-    const path = kind === "link" ? `, "path": ${current.pathExpr}` : "";
+  }, [filter, query]);
+  useEffect(() => {
+    if (!shownTypes.length) return;
+    let live = true;
+    const params = { ...Object.fromEntries(shownTypes.map((t, i) => [`t${i}`, t.name])), types: shownTypes.map((t) => t.name), q: matchOf(query), end };
+    const path = kind === "link" ? `, "path": ${perType(shownTypes, (t) => t.pathExpr)}` : "";
     client
       .fetch<DocRow[]>(
-        `*[_type == $type && ${PUBLISHED} && ($q == "" || ${current.titleExpr} match $q)] | order(_updatedAt desc)[0...60]{_id, "title": ${current.titleExpr}${path}}`,
-        { type: current.name, q: matchOf(query) },
+        `*[_type in $types && ${PUBLISHED} && ($q == "" || ${perType(shownTypes, (t) => t.titleExpr)} match $q)] | order(_updatedAt desc)[0...$end]{_id, _type, _updatedAt, "title": ${perType(shownTypes, (t) => t.titleExpr)}${path}}`,
+        params,
       )
       .then((r) => live && setRows(r))
       .catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
     };
-  }, [client, current, query, kind]);
+  }, [client, shownTypes, query, end, kind]);
 
-  const header = kind === "link" ? "Pages to link to" : "Documents for the section";
+  const byName = useMemo(() => new Map(types.map((t) => [t.name, t])), [types]);
+  const total = counts ? shownTypes.reduce((n, t) => n + (counts[t.name] ?? 0), 0) : 0;
+  const filters: Filter[] = counts
+    ? [{ key: "all", label: "All", count: types.reduce((n, t) => n + (counts[t.name] ?? 0), 0) }, ...types.filter((t) => counts[t.name] || t.name === filter).map((t) => ({ key: t.name, label: t.title, count: counts[t.name] }))]
+    : [];
+  const more = Boolean(rows && rows.length < total);
+  const onMore = useCallback(() => setEnd((n) => n + PAGE), []);
+  const free = [...selection.picked.values()].filter((a) => a.ref.startsWith(URL_REF));
+  const link = kind === "link";
+
   return (
-    <Dialog
+    <PickerShell
       id={`easy-sections-attach-${kind}`}
-      header={header}
-      width={2}
+      title={link ? "Pages to link to" : "Documents for the section"}
+      q={q}
+      onQ={setQ}
+      placeholder={link ? "Search pages by title" : "Search documents by title"}
+      filters={filters}
+      filter={filter}
+      onFilter={setFilter}
+      top={
+        link ? (
+          <Stack gap={2}>
+            <FreeLink onAdd={(href, label) => selection.toggle({ ref: `${URL_REF}${href}`, title: label, path: href })} />
+            {free.length ? (
+              <Flex gap={2} wrap="wrap">
+                {free.map((a) => (
+                  <Badge key={a.ref} tone="primary" padding={2} style={{ cursor: "pointer" }} title="Remove" onClick={() => selection.toggle(a)}>
+                    {a.title === a.path ? a.path : `${a.title} · ${a.path}`} ✕
+                  </Badge>
+                ))}
+              </Flex>
+            ) : null}
+          </Stack>
+        ) : undefined
+      }
+      selection={selection}
+      noun={link ? ["link", "links"] : ["document", "documents"]}
+      hint={link ? "Links and buttons that point to these pages get their paths." : "Their content becomes the section's copy and data."}
+      status={
+        !types.length
+          ? link
+            ? "No page types found: set `attachments.pageTypes` in the Easy Sections plugin options."
+            : "No document types found."
+          : (error ?? (!rows ? <Spinner muted /> : rows.length ? undefined : "Nothing found."))
+      }
+      more={more}
+      onMore={onMore}
       onClose={onClose}
-      footer={<PickerFooter count={picked.size} limit={limit} noun={kind === "link" ? "pages" : "documents"} onClose={onClose} onDone={() => onDone([...picked.values()])} />}
+      onDone={() => onDone([...selection.picked.values()])}
     >
-      <Stack gap={3} padding={3}>
-        {!types.length ? (
-          <Text size={1} muted>
-            {kind === "link" ? "No page types found: set `attachments.pageTypes` in the Easy Sections plugin options." : "No document types found."}
-          </Text>
-        ) : (
-          <Flex gap={2}>
-            <Select value={type} onChange={(e) => setType(e.currentTarget.value)} style={{ minWidth: 180 }} data-easy-sections-attach-type>
-              {types.map((t) => (
-                <option key={t.name} value={t.name}>
-                  {t.title}
-                  {counts ? ` (${counts[t.name] ?? 0})` : ""}
-                </option>
-              ))}
-            </Select>
-            <Box flex={1}>
-              <TextInput value={q} placeholder="Search by title" onChange={(e) => setQ(e.currentTarget.value)} />
-            </Box>
-          </Flex>
-        )}
-        {error ? <Text size={1}>{error}</Text> : null}
-        {current && !rows ? <Spinner muted /> : null}
-        {rows?.length === 0 ? (
-          <Text size={1} muted>
-            Nothing found.
-          </Text>
-        ) : null}
-        <Stack gap={1}>
-          {(rows ?? []).map((r) => {
-            const title = textOf(r.title) || r._id;
-            const path = kind === "link" ? normalizePath(r.path) : null;
-            const on = picked.has(r._id);
-            const blocked = kind === "link" && !path;
-            return (
-              <Card
-                key={r._id}
-                as="button"
-                padding={2}
-                radius={2}
-                tone={on ? "primary" : "default"}
-                border={on}
-                disabled={blocked}
-                style={{ cursor: blocked ? "not-allowed" : "pointer", textAlign: "left" }}
-                onClick={() => !blocked && toggle({ ref: r._id, title, ...(path ? { path } : {}) })}
-                data-easy-sections-pick={r._id}
-              >
-                <Flex align="center" gap={2}>
-                  <Text size={1}>{on ? "☑" : "☐"}</Text>
-                  <Box flex={1}>
-                    <Text size={1} textOverflow="ellipsis">
-                      {title}
-                    </Text>
-                  </Box>
-                  {kind === "link" ? (
-                    <Text size={0} muted>
-                      {path ?? "no path"}
-                    </Text>
-                  ) : null}
+      <div style={grid(link ? 300 : 280)}>
+        {(rows ?? []).map((r) => {
+          const t = byName.get(r._type);
+          const title = textOf(r.title) || r._id;
+          const path = link ? normalizePath(r.path) : null;
+          const on = selection.picked.has(r._id);
+          const blocked = link && !path;
+          return (
+            <PickCard key={r._id} id={r._id} on={on} disabled={blocked} title={blocked ? "This page has no path" : title} onToggle={() => !blocked && selection.toggle({ ref: r._id, title, ...(path ? { path } : {}) })}>
+              <Stack gap={2}>
+                <Box style={{ paddingRight: 24, pointerEvents: "none" }}>
+                  {t ? <Preview schemaType={t.schemaType} value={{ _id: r._id, _type: r._type }} layout="default" /> : <Text size={1}>{title}</Text>}
+                </Box>
+                {link ? <Mono accent>{path ?? "no path"}</Mono> : null}
+                <Flex gap={2} align="center">
+                  <Badge fontSize={0} padding={1}>
+                    {t?.title ?? r._type}
+                  </Badge>
+                  <Text size={0} muted>
+                    Updated {day(r._updatedAt)}
+                  </Text>
                 </Flex>
-              </Card>
-            );
-          })}
-        </Stack>
-      </Stack>
-    </Dialog>
+              </Stack>
+            </PickCard>
+          );
+        })}
+      </div>
+    </PickerShell>
   );
 }
 
-type SectionRow = { _id: string; name?: string };
+// ——— Reference sections
 
 function SectionPicker({ chosen, onClose, onDone }: PickerProps) {
   const { apiVersion, targetType } = useSettings();
   const client = useClient({ apiVersion });
-  const { picked, toggle, limit } = useSelection("section", chosen);
+  const selection = useSelection("section", chosen);
   const [q, setQ] = useState("");
-  const query = useDebounced(q);
-  const [rows, setRows] = useState<SectionRow[] | null>(null);
-  const [focus, setFocus] = useState<string | null>(null);
-  const [doc, setDoc] = useState<SectionDoc | null>(null);
+  const [sections, setSections] = useState<SectionMeta[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   useEffect(() => {
     let live = true;
     client
-      .fetch<SectionRow[]>(`*[_type == $type && ${PUBLISHED} && defined(html) && ($q == "" || name match $q)] | order(_updatedAt desc)[0...80]{_id, name}`, { type: targetType, q: matchOf(query) })
-      .then((r) => {
-        if (!live) return;
-        setRows(r);
-        setFocus((f) => f ?? r[0]?._id ?? null);
-      })
+      .fetch<SectionMeta[]>(`*[_type == $type && ${PUBLISHED} && defined(html)]{_id, name, version, basedOn, _createdAt, _updatedAt}`, { type: targetType })
+      .then((r) => live && setSections(r))
       .catch((e: Error) => live && setError(e.message));
     return () => {
       live = false;
     };
-  }, [client, targetType, query]);
-
-  useEffect(() => {
-    setDoc(null);
-    if (!focus) return;
-    let live = true;
-    client.fetch<SectionDoc | null>(`*[_id == $id][0]{_id, name, html, css, shell}`, { id: focus }).then((d) => live && setDoc(d));
-    return () => {
-      live = false;
-    };
-  }, [client, focus]);
-
-  const srcDoc = useMemo(() => (doc ? previewDocument(doc, "light") : null), [doc]);
-  const scale = 440 / 1200;
+  }, [client, targetType]);
+  // One card per section: the latest version of each chain, newest change first.
+  const chains = useMemo(() => (sections ? chainsOf(sections) : null), [sections]);
+  const needle = q.trim().toLowerCase();
+  const shown = (chains ?? []).filter((c) => !needle || c.versions.some((v) => (v.name ?? "").toLowerCase().includes(needle)));
   return (
-    <Dialog
+    <PickerShell
       id="easy-sections-attach-section"
-      header="Reference sections: the new section should look like these"
-      width={3}
+      title="Reference sections: the new section should look like these"
+      q={q}
+      onQ={setQ}
+      placeholder="Search sections by name"
+      filters={chains ? [{ key: "all", label: "Generated sections", count: chains.length }] : undefined}
+      filter="all"
+      selection={selection}
+      noun={["reference section", "reference sections"]}
+      hint="The new section takes their layout, card anatomy and spacing, not their copy."
+      status={error ?? (!chains ? <Spinner muted /> : shown.length ? undefined : chains.length ? "No sections match." : "No generated sections yet.")}
       onClose={onClose}
-      footer={<PickerFooter count={picked.size} limit={limit} noun="reference sections" onClose={onClose} onDone={() => onDone([...picked.values()])} />}
+      onDone={() => onDone([...selection.picked.values()])}
     >
-      <Flex gap={3} padding={3}>
-        <Stack gap={2} style={{ width: 300, flex: "none" }}>
-          <TextInput value={q} placeholder="Search by name" onChange={(e) => setQ(e.currentTarget.value)} />
-          {error ? <Text size={1}>{error}</Text> : null}
-          {!rows ? <Spinner muted /> : null}
-          {rows?.length === 0 ? (
-            <Text size={1} muted>
-              No generated sections yet.
-            </Text>
-          ) : null}
-          {(rows ?? []).map((r) => {
-            const on = picked.has(r._id);
-            return (
-              <Card
-                key={r._id}
-                as="button"
-                padding={2}
-                radius={2}
-                tone={on ? "primary" : r._id === focus ? "transparent" : "default"}
-                border={on || r._id === focus}
-                style={{ cursor: "pointer", textAlign: "left" }}
-                onMouseEnter={() => setFocus(r._id)}
-                onFocus={() => setFocus(r._id)}
-                onClick={() => toggle({ ref: r._id, title: r.name || r._id })}
-                data-easy-sections-pick={r._id}
-              >
-                <Flex align="center" gap={2}>
-                  <Text size={1}>{on ? "☑" : "☐"}</Text>
-                  <Text size={1} textOverflow="ellipsis">
-                    {r.name || r._id}
-                  </Text>
-                </Flex>
-              </Card>
-            );
-          })}
-        </Stack>
-        <Card flex={1} border radius={2} overflow="hidden" style={{ height: 900 * scale, minWidth: 1200 * scale }}>
-          {srcDoc ? (
-            <iframe
-              title="Reference section preview"
-              srcDoc={srcDoc}
-              style={{ width: 1200, height: 900, border: 0, transform: `scale(${scale})`, transformOrigin: "0 0", display: "block" }}
-            />
-          ) : (
-            <Box padding={3}>
-              <Text size={1} muted>
-                {focus ? "Loading the preview…" : "Point at a section to see it."}
-              </Text>
-            </Box>
-          )}
-        </Card>
-      </Flex>
-    </Dialog>
+      <div style={grid(280)}>
+        {shown.map((c) => {
+          const s = c.latest;
+          const n = c.versions.length;
+          // An older version picked before stays picked: its card is the chain's.
+          const pickedId = c.versions.map((v) => v._id).find((id) => selection.picked.has(id));
+          return (
+            <PickCard
+              key={c.root}
+              id={s._id}
+              on={Boolean(pickedId)}
+              padding={0}
+              title={s.name}
+              onToggle={() => (pickedId ? selection.toggle({ ref: pickedId, title: "" }) : selection.toggle({ ref: s._id, title: s.name || s._id }))}
+            >
+              <div style={{ borderRadius: "inherit", overflow: "hidden" }}>
+                <SectionThumb id={s._id} apiVersion={apiVersion} height={160} />
+                <Card borderTop padding={3} tone="inherit">
+                  <Stack gap={2}>
+                    <Text size={1} weight="medium" textOverflow="ellipsis">
+                      {s.name || "Untitled section"}
+                    </Text>
+                    <Text size={0} muted>
+                      v{s.version ?? 1} · {n} version{n === 1 ? "" : "s"} · {day(c.updatedAt)}
+                    </Text>
+                  </Stack>
+                </Card>
+              </div>
+            </PickCard>
+          );
+        })}
+      </div>
+    </PickerShell>
   );
 }

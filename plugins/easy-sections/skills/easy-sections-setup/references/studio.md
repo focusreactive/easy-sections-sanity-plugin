@@ -22,8 +22,9 @@ easySections({
 - `integrated`: `targetType` = the existing generated-section type; `defineTargetType` false.
 - `fresh`: pick a type name that does not exist yet (default `easySection`), `defineTargetType: true`, and set the
   Function env `EASY_SECTIONS_TARGET_TYPE` to the same name.
-- `attachments`: the pickers next to the prompt ("Attach: Images, Documents, Links, Reference sections"). Images and
-  reference sections need no options. Fill `documentTypes` and `pageTypes`/`pagePath` from the probe (`contentTypes`,
+- `attachments`: the pickers next to the prompt ("Attach: Images, Documents, Links, Reference sections"): card grids
+  with the Studio's previews of the documents (their schema's `preview`), a type filter with counts and search; Links
+  also takes a typed URL or path. Images and reference sections need no options. Fill `documentTypes` and `pageTypes`/`pagePath` from the probe (`contentTypes`,
   `pageRoutes`) so editors see only content and real pages, and links get the paths the site routes. Check each path
   expression with one query before writing it into the config, for example
   `*[_type == "article"][0]{"path": "/blog/" + slug.current}`, and compare it with the URL the site shows for that

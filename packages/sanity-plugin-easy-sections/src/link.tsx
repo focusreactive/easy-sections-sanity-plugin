@@ -2,8 +2,8 @@ import { Text } from "@sanity/ui";
 import { IntentLink, useRouter } from "sanity/router";
 
 /**
- * The Studio intent that opens a generated section in the Easy Sections tool: its preview with Refine ready, also
- * when no request in the tool made it. URL: `<studio base path>/intent/easy-sections/id=<section id>/`, which the Studio
+ * The Studio intent that opens a generated section in the Easy Sections tool's section editor, also when no request
+ * in the tool made it. URL: `<studio base path>/intent/easy-sections/id=<section id>/`, which the Studio
  * resolves to the tool route `<studio base path>/easy-sections/section/<section id>`.
  */
 export const EASY_SECTIONS_INTENT = "easy-sections";

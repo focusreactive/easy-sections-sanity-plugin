@@ -39,8 +39,8 @@ easySections({
 Editors generate a section right where they place it: while the page-builder section's reference field has no
 generated section picked, the field shows "Describe the section" and Generate, and picks the result when it is done.
 Once a section is picked, the field shows only a link "Open in Easy Sections" under the picker. Changes to a section
-are made in the tool: the link opens the section there with its preview and Refine ready, also for a section no
-request in the tool made. The link comes from the plugin (`OpenInEasySections`; `useEasySectionsLink(id)` gives the
+are made in the tool: the link opens the tool's section editor for that section (the latest version of its chain,
+with a note when the link named an older one), also for a section no request in the tool made. The link comes from the plugin (`OpenInEasySections`; `useEasySectionsLink(id)` gives the
 bare URL), so the template does not hardcode the tool's path. The URL is the Studio intent
 `<studio base path>/intent/easy-sections/id=<section id>`, which opens `<studio base path>/easy-sections/section/<section id>`.
 Under the prompt, "Attach:" adds images, documents, links and reference sections; the request carries them. The box is project code, not a plugin export; the attachment pickers inside it are

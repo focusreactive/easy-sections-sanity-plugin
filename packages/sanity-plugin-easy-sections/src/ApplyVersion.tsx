@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Flex, Stack, Text } from "@sanity/ui";
+import { Badge, Box, Button, Card, Flex, Stack, Text } from "@sanity/ui";
 import { useCallback, useEffect, useState } from "react";
 import { IntentLink } from "sanity/router";
 import { useClient, type SanityClient } from "sanity";
@@ -145,11 +145,8 @@ export function ApplyVersion({ sectionId, targetType, apiVersion }: { sectionId:
   const failed = Object.values(outcomes).some((o) => o.status === "failed");
 
   return (
-    <Card padding={3} radius={2} border data-easy-sections-apply>
-      <Stack gap={3}>
-        <Text size={1} weight="medium">
-          Apply this version
-        </Text>
+    <Box data-easy-sections-apply>
+      <Stack gap={4}>
         {usages === null ? (
           <Text size={1} muted>
             Looking for documents that use an earlier version…
@@ -160,10 +157,10 @@ export function ApplyVersion({ sectionId, targetType, apiVersion }: { sectionId:
           </Text>
         ) : (
           <>
-            <Text size={1} muted>
-              {usages.length === 1 ? "This document uses" : `These ${usages.length} documents use`} an earlier version of this section
-              ({earlier.length === 1 ? "the original" : `${earlier.length} earlier versions`}). Apply replaces every instance of it in{" "}
-              {usages.length === 1 ? "this document" : "them"} with this version. The change goes to drafts; nothing is published.
+            <Text size={1}>
+              {usages.length === 1 ? "This document uses" : `These ${usages.length} documents use`} an earlier version of this section. Apply
+              replaces every instance of the section in {usages.length === 1 ? "it" : "them"} with this version. The change goes to drafts;
+              nothing is published.
             </Text>
             <Stack gap={2}>
               {usages.map((u) => {
@@ -204,6 +201,6 @@ export function ApplyVersion({ sectionId, targetType, apiVersion }: { sectionId:
           </>
         )}
       </Stack>
-    </Card>
+    </Box>
   );
 }

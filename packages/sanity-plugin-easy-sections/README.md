@@ -10,9 +10,10 @@ buttons and themes. Nothing runs on our servers.
 
 ## What is in this package
 
-- A Studio plugin: the **Easy Sections** tool with a prompt box, live status, cost and a light and dark preview,
-  and **Refine** on a result: a follow-up prompt makes a new version of the section next to the old one. **Apply**
-  points the documents that use an earlier version to the new one, as drafts for the editor to publish.
+- A Studio plugin: the **Easy Sections** tool. Its home has a prompt box and a card per generated section. A card
+  opens the section editor: the preview at four widths and in every theme, the section's fields, elements selected on
+  the frame as targets for the next prompt, a version picker, and **Apply**, which points the documents that use an
+  earlier version to the latest one, as drafts for the editor to publish.
 - A Sanity Function that generates the section, and a Blueprint to deploy it. You copy both into your project.
 
 ## Install
@@ -72,7 +73,7 @@ easySections({
 The same pickers are exported for the page builder's prompt box: `AttachmentsInput`, `AttachmentChips`,
 `EasySectionAttachment`.
 
-A link that opens a generated section in the tool (its preview with **Refine** ready), for the page builder's field:
+A link that opens a generated section in the tool's section editor, for the page builder's field:
 `<OpenInEasySections sectionId={id} />`, or `useEasySectionsLink(id)` for the bare URL. The URL is the Studio intent
 `<studio base path>/intent/easy-sections/id=<section id>`, resolved to `<studio base path>/easy-sections/section/<section id>`.
 

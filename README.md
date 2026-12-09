@@ -12,8 +12,14 @@ buttons and themes. Nothing runs on our servers, and there is no extra service t
 
 ## In Sanity Studio
 
-The editor describes a section, presses **Generate** and sees the result in 30–90 seconds. The tool shows the
-status, the model cost, the lint result and a preview in light and dark themes, on desktop and mobile.
+The tool's home has a prompt box for a new section and a card for every generated section: its preview, title,
+number of versions and last change. A generation in progress or a failed one has its own card until the section
+exists. The editor describes a section, presses **Generate** and sees the card in 30–90 seconds.
+
+A card opens the section editor: one frame with the section at mobile, tablet, laptop or desktop width, in each theme
+of the design system; a panel with the section's fields (the texts, images and links a page fills) and their values;
+and a prompt at the bottom. Clicking an element on the frame selects it and highlights its field, and the reverse.
+Field edits show in the frame only and are not saved.
 
 ![The Easy Sections tool with a generated section, dark theme preview, desktop](docs/images/studio-result.png)
 
@@ -30,18 +36,21 @@ In `fresh` mode the skill adds the section type and the renderer to a site that 
 The editor can also generate right on the page: an empty generated-section item in the page builder shows a prompt
 box, and the item picks the new section when it is ready. The skill adds this box to the project's Studio.
 
-To change a generated section, the editor opens it in the Easy Sections tool (**Open in Easy Sections** under a
-picked section on the page, or a result in the tool's list), writes what to change ("make the cards three columns",
-"a shorter heading", "add a button") and presses **Refine**. The result is a new version of the section, a new
-document next to the old one: the old version stays as it is on the pages that use it. The new version keeps the
-field names, so the page's content stays in place.
+To change a generated section, the editor opens it in the section editor (**Open in Easy Sections** under a picked
+section on the page, or its card in the tool), optionally selects elements on the frame, writes what to change ("make
+the cards three columns", "a shorter heading", "add a button") and presses Enter. The selected elements go with the
+prompt as its targets. The result is a new version of the section, a new document next to the old one: the old
+version stays as it is on the pages that use it. The new version keeps the field names, so the page's content stays
+in place. While it generates, the editor is locked and shows the progress.
 
-To put a refined version on the pages, the tool's **Apply this version** block lists the documents that use any
-earlier version of the section (the original and every version between), each a link to its Studio form. **Apply**
-points every such reference in those documents to the selected version. It writes drafts only (the existing draft,
+The version picker shows every version of the section, newest first, with the prompt that made it. The latest is
+shown by default; a prompt sent while an older version is shown makes the new latest version from that one.
+
+To put the latest version on the pages, **Apply** in the editor's toolbar lists the documents that use any earlier
+version of the section, each a link to its Studio form, and says that every instance in them will be replaced.
+**Apply** in that dialog points every such reference to the latest version. It writes drafts only (the existing draft,
 or a new one made from the published document) and never publishes: the editor reviews and publishes each document.
-The block shows per document whether it changed, was skipped (already on this version) or failed, and why. The editor
-can also pick the new version by hand in a page item's reference field.
+The dialog then shows per document whether it changed, was skipped (already on this version) or failed, and why.
 
 ![Two generated sections on a page, 1440 px](docs/images/section-on-page.jpg)
 
@@ -129,9 +138,9 @@ flowchart LR
   generation rules in plain words, the theme CSS, a few typical sections as examples, a slice of your source files
   (section components, UI primitives, variants), the images the model may use, the section wrapper and the page shell
   for previews. Re-run the extraction when the design changes; no redeploy is needed.
-- **The Studio plugin** adds two document types and the Easy Sections tool: a prompt box, the live status, recent
-  requests with time and model cost, and a preview of the result in light and dark themes, desktop and mobile. A
-  result can be refined with a follow-up prompt; the preview shows the new version next to the previous one. Next to
+- **The Studio plugin** adds two document types and the Easy Sections tool: a home with a prompt box and a card
+  per generated section, and a section editor with the preview at four widths and every theme, the section's fields,
+  click-to-select, a prompt that makes the next version, a version picker and Apply. Next to
   the prompt, the editor can attach what the section should use: images from the dataset, content documents (their
   content becomes the section's copy), pages to link to (their paths become the hrefs) and existing generated sections
   as references for the look.

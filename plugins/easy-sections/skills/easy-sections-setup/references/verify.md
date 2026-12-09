@@ -20,30 +20,35 @@ Expect `status: done` in 30–90 s, `lintErrors: 0`, a `result` reference. Exit 
    the user's permission).
 3. Look at it: a screenshot of the section at desktop and mobile width if a browser tool is available; otherwise fetch
    the page HTML and check the section's text is there and its classes have CSS.
-4. Open Studio → "Easy Sections": the test request is listed as done with its preview.
+4. Open Studio → "Easy Sections": the home shows the test section as a card with its preview, "v1" and "1 version".
+   Click the card: the section editor opens at `easy-sections/section/<section id>`. Check: the width buttons (Mobile,
+   Tablet, Laptop, Desktop) and the theme buttons change the frame; the panel lists the section's fields with their
+   values; a click on an element in the frame outlines it, adds it under "About:" above the prompt and highlights its
+   field; hovering a field outlines its element; editing a field changes the frame only.
 5. The prompt box (a second generation; the same test-write permission): on the test page, add an empty page-builder
    item of the section type, describe a short section in "Describe the section", click Generate. Expect the field to
    pick the new section in 30–90 s and the page preview to show it. Without a browser tool, ask the user to run this
    check and say so in the report.
 6. Change a section (a third generation; the same permission): on that item, the field shows the picked section and
-   "Open in Easy Sections" (no prompt box). Click the link: the tool opens at `easy-sections/section/<section id>` with
-   the section's preview and Refine ready. Write a small change ("make the heading shorter"), click Refine. Expect in
-   30–90 s:
-   - a new request marked "refine", its preview next to the previous version;
+   "Open in Easy Sections" (no prompt box). Click the link: the section editor opens at
+   `easy-sections/section/<section id>`. Select the heading on the frame, write "make it shorter" and press Enter.
+   Expect: the editor locks with a spinner, a clock and the sent prompt (with the selected element under "Selected
+   elements"); in 30–90 s it unlocks and shows the new version. Then:
+   - the version picker reads "Version 2 (latest) of 2" and lists v2 with this prompt and v1 with the first one;
    - a new section document with `basedOn` = the previous section and `version` = its version + 1; the previous
      section document and the page's reference are unchanged;
-   - only the asked change in the preview; after the editor picks the new version in the page item's reference field,
-     the item's content (texts, images, links filled on the page) is still shown, because the field names are kept.
-   Also open the link for a section that no request in the tool made (an older or hand-made one): the tool shows the
-   section with "Opened by link" and Refine.
+   - only the asked change in the frame; the home card shows "v2" and "2 versions".
+   Pick v1 in the picker: the frame shows v1 and a note says a prompt now makes the new latest version from v1. Open
+   the link again (it names v1): the editor shows v2 with a note that the link named v1.
    A result without `basedOn` means the deployed Function or Blueprint is older than this version: update both
    (`references/function.md`, "Update an existing install").
-   Apply (writes drafts of the test page only; the same permission): on the refined request, the "Apply this
-   version" block lists the test page (it uses the earlier version), with a link that opens it in the Studio form.
-   Click Apply. Expect: the page row shows "changed", the block says to publish; the test page now has a draft whose
-   item references the new version (same `_key`, the item's other fields unchanged), and the published page still
-   references the earlier version. A second Apply is disabled; after reloading the tool the page shows "skipped" on
-   Apply, because its draft already uses this version. Publish the test page only with the user's permission.
+   Apply (writes drafts of the test page only; the same permission): click "Apply v2…" in the toolbar. The dialog
+   lists the test page (it uses the earlier version) with a link that opens it in the Studio form, and says every
+   instance will be replaced and nothing is published. Click Apply. Expect: the page row shows "changed", the dialog
+   says to publish; the test page now has a draft whose item references the new version (same `_key`, the item's
+   other fields unchanged), and the published page still references the earlier version. A second Apply is disabled;
+   after reopening the dialog the page shows "skipped" on Apply, because its draft already uses this version. Publish
+   the test page only with the user's permission.
 
 7. Attachments (a fourth generation; the same permission). Pick one of each kind from the dataset: an image asset, a
    content document of a `documentTypes` type with a name and a text (a team member, a testimonial), a page of a

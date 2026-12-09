@@ -61,7 +61,7 @@ variable name; do not ask where the key is. Continue the other steps, and set th
 ## Update an existing install
 
 The Function and the Blueprint are copied into the project, so a new plugin version does not change them. An install
-made before the refine feature ("Refine" in the tool) must update both, or a refine request makes a new,
+made before the refine feature (a prompt in the tool's section editor that makes a new version) must update both, or a refine request makes a new,
 unrelated section:
 
 Attachments (images, documents, links and reference sections next to the prompt) need the same update: an older

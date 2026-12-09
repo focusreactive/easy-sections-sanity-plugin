@@ -8,7 +8,8 @@ Start with the report shape from `SKILL.md`, filled from `.easy-sections/session
 - **Files changed**: a short list grouped by part (Function, Blueprint, Studio, site).
 - **How editors use it**: on a page, add the page builder's generated-section item → describe the section in its
   prompt box → Generate; the item picks the section in 30–90 s. Or: Studio → Easy Sections → describe → pick the result
-  in the item's reference field. To change a section: "Open in Easy Sections" under the picked section (or a result in
-  the tool) → Refine → what to change → a new version next to the old one; pick it in the item's reference field.
+  in the item's reference field. To change a section: "Open in Easy Sections" under the picked section (or its card in
+  the tool) → select elements on the preview → what to change → Enter → a new version; "Apply" in the editor puts the
+  latest version on the pages as drafts to publish.
 
 No secrets, no token values, no full command transcripts.

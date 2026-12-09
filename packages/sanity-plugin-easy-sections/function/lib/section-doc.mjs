@@ -40,14 +40,16 @@ export function shellOf(ds) {
   return `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n<link rel="stylesheet" href="@@CSS@@"></head>\n<body data-theme="@@THEME@@">${section}</body></html>`
 }
 
-export async function targetDocument({ ds, html, brief, requestId, type }) {
+/** `basedOn` (optional): the section this one is a new version of; the result points to it and counts its version up. */
+export async function targetDocument({ ds, html, brief, requestId, type, basedOn }) {
   return {
     _id: `generated-easy-${requestId}`,
     _type: type,
     name: sectionName(html, brief),
     html,
-    version: 1,
+    version: basedOn ? (Number(basedOn.version) || 1) + 1 : 1,
     session: `easy-${requestId}`,
+    ...(basedOn ? { basedOn: { _type: 'reference', _ref: basedOn._id, _weak: true } } : {}),
     schema: JSON.stringify(schemaOf(html)),
     css: await sectionCss(ds, html),
     shell: shellOf(ds),

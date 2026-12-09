@@ -23,6 +23,21 @@ If the request asks for behaviour static HTML cannot do (a carousel, tabs, a for
 
 Answer with the HTML only (plus that one NOTE line when needed): no explanation, no code fence.`
 
+const EDIT_INTRO = `You change one existing section of the website described below. The request gives the section's current HTML and what to change. The result replaces nothing: it becomes a new version of the section, so it must still look as if the site's own designers made it.
+
+Edit rules:
+- Change only what the request asks. Keep everything else exactly as it is: the structure, the classes, the copy, the images, the links and the marks.
+- Keep every existing mark name (data-text, data-richtext, data-image, data-link, data-group): pages store their content under those names. Remove a mark only together with an element the request asks to remove. A new element gets a new name that is unique in the section (or in its item).
+- Keep the image src and alt values unless the request asks for other images.
+- The output contract below applies to everything you add or change.`
+
+/** The mark names of a section, as "kind:name" (for example "text:heading"), to compare two versions. */
+export function marksOf(html) {
+  const out = new Set()
+  for (const m of String(html ?? '').matchAll(/\sdata-(text|richtext|image|link|group)\s*=\s*(["'])([^"']*)\2/g)) out.add(`${m[1]}:${m[3]}`)
+  return out
+}
+
 export const retryLog = []
 
 async function patientFetch(url, init) {
@@ -53,11 +68,13 @@ function modelFor(env) {
   throw new Error(`unknown SECTION_MODEL_PROVIDER ${provider}`)
 }
 
-function systemPrompt(ds, variant) {
+function systemPrompt(ds, variant, edit) {
   const examples = (ds.examples ?? []).map((e, i) => `### Example ${i + 1}: ${e.title}\n${e.html}`).join('\n\n')
   const images = (ds.images ?? []).map((im) => `- ${im.url} (${im.width}x${im.height}) ${im.alt || im.name}`).join('\n')
-  const tools = variant === 'doc' ? '' : `\n\n## Tools\nYou can list, read and grep the site's source files (section components, UI primitives) and lint a draft. Read the one to three components closest to the request before writing. Run lint_section on your draft and fix every error before you answer.`
-  return `${CONTRACT}${tools}
+  const read = edit ? 'Read a component only when the change needs a pattern the current section does not have.' : 'Read the one to three components closest to the request before writing.'
+  const tools = variant === 'doc' ? '' : `\n\n## Tools\nYou can list, read and grep the site's source files (section components, UI primitives) and lint a draft. ${read} Run lint_section on your draft and fix every error before you answer.`
+  const contract = edit ? `${EDIT_INTRO}\n\n${CONTRACT.replace(/^You build one new section[^\n]*\n\n/, '')}` : CONTRACT
+  return `${contract}${tools}
 
 ## The site
 ${JSON.stringify(ds.project)}
@@ -124,14 +141,19 @@ function addUsage(acc, r) {
   return acc
 }
 
-export async function generateSection({ ds, brief, variant = 'repair', env = process.env, onProgress = () => {} }) {
+/** `source` (optional): the HTML of an existing section to change; the result is its new version (edit mode). */
+export async function generateSection({ ds, brief, source, variant = 'repair', env = process.env, onProgress = () => {} }) {
   retryLog.length = 0
   const { model, provider, id } = modelFor(env)
   const lint = await makeLinter(ds)
   const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0, steps: 0 }
   const t0 = Date.now()
-  const system = systemPrompt(ds, variant)
-  const messages = [{ role: 'user', content: `The request:\n\n${brief}\n\nWrite the section's HTML.` }]
+  const edit = Boolean(source)
+  const system = systemPrompt(ds, variant, edit)
+  const content = edit
+    ? `The section's current HTML:\n\n${source}\n\nWhat to change:\n\n${brief}\n\nWrite the whole changed HTML of the section.`
+    : `The request:\n\n${brief}\n\nWrite the section's HTML.`
+  const messages = [{ role: 'user', content }]
   const opts = { model, system, maxOutputTokens: 12000, temperature: 0.3 }
   const first = variant === 'doc'
     ? await generateText({ ...opts, messages })
@@ -153,6 +175,11 @@ export async function generateSection({ ds, brief, variant = 'repair', env = pro
     const after = lint(fixed)
     rounds.push({ phase: 'repair', errors: after.errors, warnings: after.warnings })
     if (after.errors <= result.errors) { html = fixed; result = after }
+  }
+  if (edit) {
+    const now = marksOf(html)
+    const removed = [...marksOf(source)].filter((m) => !now.has(m))
+    if (removed.length) notes.push(`Fields removed in this version (page content stored under them is no longer shown): ${removed.join(', ')}`)
   }
   return { html, lint: result, rounds, usage: { ...usage, cost: Math.round(usage.cost * 1e5) / 1e5 }, model: id, provider, variant, modelMs: Date.now() - t0, retries: [...retryLog], notes }
 }

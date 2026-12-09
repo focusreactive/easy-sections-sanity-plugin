@@ -30,6 +30,12 @@ In `fresh` mode the skill adds the section type and the renderer to a site that 
 The editor can also generate right on the page: an empty generated-section item in the page builder shows a prompt
 box, and the item picks the new section when it is ready. The skill adds this box to the project's Studio.
 
+To change a generated section, the editor writes what to change ("make the cards three columns", "a shorter
+heading", "add a button"): under a picked section with **Change this section**, or in the tool with **Refine**. The
+result is a new version of the section, a new document: the old version stays as it is on the pages that use it, and
+**Back to previous version** picks it again. The new version keeps the field names, so the page's content stays in
+place.
+
 ![Two generated sections on a page, 1440 px](docs/images/section-on-page.jpg)
 
 <sub>Two generated sections from the Studio above, one under the other, rendered with the site's CSS at 1440 px.</sub>
@@ -117,7 +123,8 @@ flowchart LR
   (section components, UI primitives, variants), the images the model may use, the section wrapper and the page shell
   for previews. Re-run the extraction when the design changes; no redeploy is needed.
 - **The Studio plugin** adds two document types and the Easy Sections tool: a prompt box, the live status, recent
-  requests with time and model cost, and a preview of the result in light and dark themes, desktop and mobile.
+  requests with time and model cost, and a preview of the result in light and dark themes, desktop and mobile. A
+  result can be refined with a follow-up prompt; the preview shows the new version next to the previous one.
 - **The Function** runs on every new request. Its model, provider and key are environment variables of the Function,
   never stored in code or in the dataset.
 - **The site** renders the generated section through its own renderer, inside its own section wrapper. New sections'
@@ -139,6 +146,11 @@ flowchart LR
 6. It writes the generated-section document (HTML, named fields, CSS, page shell) and links it from the request with
    the timings, token usage, cost and lint result. Anything the model could not do (for example an interactive
    carousel built as a static grid) is shown to the editor as a note.
+
+A refine request (`basedOn` on the request) runs the same loop on an existing section: the model gets its HTML and
+the change, with the rule to change only what is asked and keep the classes, copy, images and field names. The
+result is a new document with `basedOn` (the source section) and `version` (the source's version + 1). Fields that
+the new version dropped are listed in the request's note.
 
 Rate limits and credit errors from the provider are retried with a back-off.
 
@@ -168,7 +180,9 @@ gaps:
 
 - In `fresh` installs the section renders as generated: its texts are not yet editable as fields on the page.
 - No path yet for Tailwind v3 or plain CSS sites.
-- No iteration on a generated section from Studio: a new prompt makes a new section.
+- Refining a section (a follow-up prompt that makes a new version) needs the Function and the Blueprint of this
+  version: an install made before it must update both (see the setup skill's `references/function.md`). Checked on
+  the Function code with real sections and lint; not yet run end to end in a Studio.
 - The Function is copied into your project; updating means copying the new version and redeploying.
 
 ## Development

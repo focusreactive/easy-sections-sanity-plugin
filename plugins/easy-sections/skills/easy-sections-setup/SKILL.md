@@ -96,8 +96,9 @@ Never:
 - print, log or commit a key or token; pass the key to `sanity functions env add` from a variable or file, not inline
   text you echo;
 - deploy into an existing stack you did not create in this session, or change another Function's Blueprint;
-- edit the project's existing sections' code beyond registering the new section type and renderer and adding the
-  prompt box to the reference field of the section that places generated sections;
+- edit the project's existing sections' code beyond registering the new section type and renderer, adding the
+  prompt box to the reference field of the section that places generated sections, and adding the `basedOn` field to
+  the generated-section type;
 - push, open a PR, or publish anything.
 
 ## Report shape

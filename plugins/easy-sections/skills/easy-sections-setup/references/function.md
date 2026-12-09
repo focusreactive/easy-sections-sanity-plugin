@@ -58,6 +58,21 @@ variable name; do not ask where the key is. Continue the other steps, and set th
    Easy Sections install listens on the same dataset; then a short name, and the plugin gets the same `instance`).
 4. In that folder: `npm init -y` if there is no `package.json`, `npm install @sanity/blueprints`.
 
+## Update an existing install
+
+The Function and the Blueprint are copied into the project, so a new plugin version does not change them. An install
+made before the refine feature ("Change this section", "Refine") must update both, or a refine request makes a new,
+unrelated section:
+
+1. Replace `sanity-functions/easy-sections/` with the `function/` folder of the new package version (Install, step 1),
+   and run `npm install` in it. Keep the project's own `.env` files.
+2. In `sanity-functions/sanity.blueprint.js`, add `basedOn` to the event projection:
+   `projection: '{_id, brief, variant, model, provider, instance, basedOn}'`.
+3. Update the Studio plugin to the same version, and the prompt box: copy the new `GenerateSectionField.tsx` (or add
+   the `ChangeSection` lines to the project's own field component, `references/studio.md`).
+4. Redeploy (hard stop: ask before): `npx @sanity/cli@8.37.1 blueprints deploy` in `sanity-functions/`. The Function
+   env (key, model) stays.
+
 ## Deploy (hard stop: ask before)
 
 ```bash

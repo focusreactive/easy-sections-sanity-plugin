@@ -14,7 +14,7 @@ export default defineBlueprint({
       event: {
         on: ['create'],
         filter: `_type == 'easySectionRequest' && !defined(status) && ${INSTANCE ? `instance == '${INSTANCE}'` : '!defined(instance)'}`,
-        projection: '{_id, brief, variant, model, provider, instance}',
+        projection: '{_id, brief, variant, model, provider, instance, basedOn}',
         includeDrafts: false,
         resource: {type: 'dataset', id: `${PROJECT_ID}.${DATASET}`},
       },

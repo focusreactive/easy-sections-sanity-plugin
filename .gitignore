@@ -4,3 +4,4 @@ dist/
 .easy-sections/
 .env*
 .DS_Store
+.dev/

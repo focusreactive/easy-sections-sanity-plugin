@@ -4,7 +4,7 @@ import { DESIGN_SYSTEM_ID, generateSection } from './generate.mjs'
 import { targetDocument } from './lib/section-doc.mjs'
 
 export const handler = documentEventHandler(async ({ context, event }) => {
-  const { _id, brief, variant, model, provider, instance } = event.data
+  const { _id, brief, variant, model, provider, instance, basedOn } = event.data
   const client = createClient({ ...context.clientOptions, apiVersion: '2025-01-01', useCdn: false })
   const t0 = Date.now()
   await client.patch(_id).set({ status: 'running', startedAt: new Date().toISOString() }).commit()
@@ -14,8 +14,11 @@ export const handler = documentEventHandler(async ({ context, event }) => {
     const dsId = instance ? `${DESIGN_SYSTEM_ID}.${instance}` : DESIGN_SYSTEM_ID
     const ds = await client.getDocument(dsId)
     if (!ds) throw new Error(`No design system document (${dsId}) in this dataset: run the Easy Sections setup`)
-    const r = await generateSection({ ds, brief, variant: variant || 'repair', env })
-    const doc = await targetDocument({ ds, html: r.html, brief, requestId: _id.replace(/[^a-zA-Z0-9-]/g, ''), type: env.EASY_SECTIONS_TARGET_TYPE || 'generatedSection' })
+    // A refine request: `basedOn` is the section to change; the result is a new section document, the source stays as it is.
+    const source = basedOn?._ref ? await client.getDocument(basedOn._ref) : null
+    if (basedOn?._ref && !source?.html) throw new Error(`The section to change (${basedOn._ref}) is missing or has no HTML`)
+    const r = await generateSection({ ds, brief, source: source?.html, variant: variant || 'repair', env })
+    const doc = await targetDocument({ ds, html: r.html, brief, requestId: _id.replace(/[^a-zA-Z0-9-]/g, ''), type: env.EASY_SECTIONS_TARGET_TYPE || source?._type || 'generatedSection', basedOn: source })
     await client.createOrReplace(doc)
     await client.patch(_id).set({
       status: 'done', html: r.html, notes: r.notes.join('\n') || null, result: { _type: 'reference', _ref: doc._id, _weak: true },

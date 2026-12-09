@@ -22,6 +22,9 @@ easySections({ targetType: "<type>", defineTargetType: <true in fresh mode when 
 
 Editors generate a section right where they place it: while the page-builder section's reference field has no
 generated section picked, the field shows "Describe the section" and Generate, and picks the result when it is done.
+Once a section is picked, the field shows "Change this section" under the picker: the editor writes what to change,
+the Function makes a new version (a new document with `basedOn` and `version` + 1; the old one stays as it is on other
+pages), and the field picks it. "Back to previous version" picks the section the current one was made from.
 This is project code, not a plugin export. Template: `<skill>/assets/studio/GenerateSectionField.tsx`.
 
 1. Copy it next to the section type's schema (or where the Studio keeps its custom inputs), named the way the project
@@ -33,8 +36,15 @@ This is project code, not a plugin export. Template: `<skill>/assets/studio/Gene
      - `fresh`: the `section` field of the section type the skill adds (`easy-section.schema.ts`).
    - The field already has a `components.field` (a custom field that shows a preview, for example): keep that
      component and add the lines marked "Easy Sections" from `<skill>/assets/studio/ExistingFieldExample.tsx`: the
-     import, and `GenerateSection` above `props.renderDefault(props)`, only while `props.value?._ref` is empty. Do not
-     copy the example file itself. If the component already renders an older in-page generator, put `GenerateSection`
+     import, `GenerateSection` above `props.renderDefault(props)` only while `props.value?._ref` is empty, and
+     `ChangeSection` right under `props.renderDefault(props)` only while it is set. Do not copy the example file itself. If the component already renders an older in-page generator, put `GenerateSection`
      in its place and leave the old files in the project for the user to remove; say so in the report.
-3. Typecheck. The request type and the Function are the same as for the tool: nothing else to deploy.
+3. `integrated`: add a `basedOn` field to the existing generated-section document type, so Studio shows where a
+   version came from instead of an "unknown field" warning (`fresh` with `defineTargetType: true` has it already):
+
+   ```ts
+   defineField({ name: "basedOn", title: "Based on", type: "reference", to: [{ type: "<the type's name>" }], weak: true, readOnly: true })
+   ```
+
+4. Typecheck. The request type and the Function are the same as for the tool: nothing else to deploy.
 

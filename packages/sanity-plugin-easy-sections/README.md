@@ -6,7 +6,7 @@ Easy Sections generates page sections from a prompt. The generator runs as a San
 project, on your own model key, and follows your site's design system: its Tailwind classes, its section anatomy, its
 buttons and themes. Nothing runs on our servers.
 
-![Generated sections in the design system of a test site](https://cdn.jsdelivr.net/npm/sanity-plugin-easy-sections/docs/generated-sections.jpg)
+![Three generated sections in the design system of Acme, a demo site](https://cdn.jsdelivr.net/npm/sanity-plugin-easy-sections/docs/generated-sections.jpg)
 
 ## What is in this package
 

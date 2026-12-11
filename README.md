@@ -6,9 +6,14 @@ Easy Sections generates page sections from a prompt. The generator runs as a San
 project, on your own model key, and follows your site's design system: its Tailwind classes, its section anatomy, its
 buttons and themes. Nothing runs on our servers, and there is no extra service to host.
 
-![Generated sections in the design system of a test site](docs/images/generated-sections.jpg)
+![Three generated sections in the design system of Acme, our demo site](docs/images/generated-sections.jpg)
 
-<sub>Sections generated in the design system of Verdant Labs, a test site: pricing, showcase, webinar and results.</sub>
+<sub>Three sections generated in the design system of Acme, our demo site, each with a photo from the site's dataset.</sub>
+
+[![Video: a section from a prompt with attachments, its fields on the page, a refine, the preview widths](docs/images/video-poster.jpg)](https://focusreactive.com/media/posts/10-field-guide.mp4)
+
+<sub>Video (3:38): a prompt with a document, an image, links and reference sections; the section on the page and its
+fields; a refine that makes version 2; the preview at every width.</sub>
 
 ## In Sanity Studio
 
@@ -21,10 +26,10 @@ of the design system; a panel with the section's fields (the texts, images and l
 and a prompt at the bottom. Clicking an element on the frame selects it and highlights its field, and the reverse.
 Field edits show in the frame only and are not saved.
 
-![The Easy Sections tool with a generated section, dark theme preview, desktop](docs/images/studio-result.png)
+![The section editor of the Easy Sections tool: a customer story section, one card selected on the frame, its field highlighted and a change request in the prompt](docs/images/section-editor.jpg)
 
-<sub>The Easy Sections tool in Sanity Studio: recent requests with time, cost and model on the left, the preview in the
-dark theme on the right.</sub>
+<sub>The section editor: the section at desktop width, one card selected on the frame and its field highlighted on the
+right, a change request in the prompt, the time, lint result, cost and model of the version at the bottom.</sub>
 
 ## On the page
 
@@ -36,6 +41,11 @@ In `fresh` mode the skill adds the section type and the renderer to a site that 
 The editor can also generate right on the page: an empty generated-section item in the page builder shows a prompt
 box, and the item picks the new section when it is ready. The skill adds this box to the project's Studio.
 
+![A generated section on a page in the Presentation tool and its fields in the page form](docs/images/page-fields.jpg)
+
+<sub>A generated section on a page of the demo site and its fields in the page form: label, title, description and one
+group of fields per person.</sub>
+
 To change a generated section, the editor opens it in the section editor (**Open in Easy Sections** under a picked
 section on the page, or its card in the tool), optionally selects elements on the frame, writes what to change ("make
 the cards three columns", "a shorter heading", "add a button") and presses Enter. The selected elements go with the
@@ -46,15 +56,13 @@ in place. While it generates, the editor is locked and shows the progress.
 The version picker shows every version of the section, newest first, with the prompt that made it. The latest is
 shown by default; a prompt sent while an older version is shown makes the new latest version from that one.
 
+![The version picker of the section editor: version 2 with the prompt that made it, version 1 below](docs/images/versions.jpg)
+
 To put the latest version on the pages, **Apply** in the editor's toolbar lists the documents that use any earlier
 version of the section, each a link to its Studio form, and says that every instance in them will be replaced.
 **Apply** in that dialog points every such reference to the latest version. It writes drafts only (the existing draft,
 or a new one made from the published document) and never publishes: the editor reviews and publishes each document.
 The dialog then shows per document whether it changed, was skipped (already on this version) or failed, and why.
-
-![Two generated sections on a page, 1440 px](docs/images/section-on-page.jpg)
-
-<sub>Two generated sections from the Studio above, one under the other, rendered with the site's CSS at 1440 px.</sub>
 
 ## What is in this repository
 
@@ -83,8 +91,7 @@ extracts the design system, deploys the Function, installs the plugin and proves
    /plugin install easy-sections@easy-sections
    ```
 
-2. Start the new session and ask `Set up Easy Sections`
-   
+2. Start a new session in your website repository and ask: `Set up Easy Sections`.
 
 3. The skill:
    - probes the project and picks a mode: `integrated` (the project already renders generated sections), `fresh`
@@ -95,15 +102,16 @@ extracts the design system, deploys the Function, installs the plugin and proves
    - generates a test section, places it on a page and writes a report.
 
    The agent stops twice and waits for you, and this is expected:
-   - **Model key.** It needs an OpenRouter, Anthropic or OpenAI key for the Function. It never searches your machine
-     for one. It names a gitignored file in your repository (`sanity-functions/.env`) and asks you to put the key there.
+   - **Model key.** It needs an OpenRouter, Anthropic or OpenAI key for the Function. It looks only in the env files
+     of your repository and never searches the rest of your machine. If there is no key, it names a gitignored file
+     (`sanity-functions/.env`) and asks you to put the key there.
    - **Deploy permission.** It asks before it deploys the Function to your Sanity project, and before every other
      write to Sanity. After your yes it deploys, sets the key and runs a test generation.
 
 4. Open Sanity Studio, go to **Easy Sections** (or add an empty generated section to a page), describe a section and
    press **Generate**.
 
-A typical setup takes 5 to 10 minutes of agent time.
+The agent works on its own for 5 to 10 minutes. With your answers, a typical setup takes about 15 to 20 minutes.
 
 Other agents: copy `plugins/easy-sections/skills/easy-sections-setup/` into the agent's skills folder.
 
@@ -146,6 +154,8 @@ flowchart LR
   existing generated sections as references for the look. Each picker is a grid of cards with the Studio's own
   previews (the rendered section for a reference), filters by type with counts, search and keyboard navigation; what
   is attached shows as chips with thumbnails above the prompt.
+
+  ![The image picker, the page form with the fields of a generated section and the prompt box with attachments](docs/images/attachments.jpg)
 - **The Function** runs on every new request. Its model, provider and key are environment variables of the Function,
   never stored in code or in the dataset.
 - **The site** renders the generated section through its own renderer, inside its own section wrapper. New sections'
@@ -196,7 +206,8 @@ Function environment variables, set with `npx sanity functions env add <function
 Plugin options: `easySections({ targetType, defineTargetType, apiVersion, instance, attachments })`. See the
 [package README](packages/sanity-plugin-easy-sections/README.md).
 
-Model choice: Opus 5.5 is the default and gives the best sections (30–85 s and $0.16–0.27 per section in our tests).
+Model choice: Opus 5.5 is the default and gives the best sections: 30–85 s and $0.16–0.27 per section in our tests
+(one site, five prompts, no attachments), $0.20–0.36 with attached images on our demo site.
 Sonnet 5.5 is the balanced setting: faster and cheaper (15–40 s, $0.04–0.16), close in quality on typical sections.
 Haiku 5.5 is the low-cost setting (under $0.01), with looser spacing and wrapping.
 
@@ -208,12 +219,10 @@ gaps:
 
 - In `fresh` installs the section renders as generated: its texts are not yet editable as fields on the page.
 - No path yet for Tailwind v3 or plain CSS sites.
-- Refining a section (a follow-up prompt that makes a new version) needs the Function and the Blueprint of this
-  version: an install made before it must update both (see the setup skill's `references/function.md`). Checked on
-  the Function code with real sections and lint; not yet run end to end in a Studio.
-- Attachments (images, documents, links, reference sections next to the prompt) need the Function and the Blueprint
-  of this version too. Checked on the Function code with real attachments, lint and three runs; not yet run end to end
-  in a Studio.
+- Refining a section (a follow-up prompt that makes a new version) and attachments (images, documents, links,
+  reference sections next to the prompt) need the Function and the Blueprint of this version: an install made before
+  it must update both (see the setup skill's `references/function.md`). Both run end to end in the Studio of our demo
+  site (December 2026).
 - The Function is copied into your project; updating means copying the new version and redeploying.
 
 ## Development

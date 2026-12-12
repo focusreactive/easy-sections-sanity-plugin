@@ -46,6 +46,44 @@ If no key is found, create `sanity-functions/.env` with one empty line `OPENROUT
 `sanity-functions/.env` is in `.gitignore`, and ask the user to put an OpenRouter key there. Say the exact path and the
 variable name; do not ask where the key is. Continue the other steps, and set the key when the line has a value.
 
+## Function name and instance
+
+Two installs must never share a Function name or a request. Check both before the Blueprint is written.
+
+**What the project already has** (read-only; the probe's `stacks`):
+
+```bash
+npx @sanity/cli@8.37.1 blueprints stacks --project-id <projectId> --json
+npx @sanity/cli@8.37.1 blueprints info --stack <stack id> --project-id <projectId> --json   # once per stack
+```
+
+The first command lists the project's stacks (`stacks[].id`, `name`) without their functions. The second gives one
+stack's functions in `stack.resources[]`: `name`, `type` (`sanity.function.document`),
+`parameters.event.resource.id` (`<projectId>.<dataset>`) and `parameters.event.filter`. An Easy Sections function
+has `easySectionRequest` in its filter. This repository's own stack, if a run of this skill made one, is the one in
+`sanity-functions/.sanity/blueprint.config.json`; every other stack belongs to another install.
+
+**The name** must be unique in the Sanity project. Environment variables belong to the function's name: a new
+function with the name of an existing one starts with that function's variables, so it would run with another
+install's key, model and target type. The Blueprint template builds the name from the dataset:
+`easy-sections-<dataset>`, or `easy-sections-<dataset>-<instance>` with an instance. A project with several datasets
+(production and staging) gets a different name for each. Leave `__FUNCTION_NAME__` empty, and check that no stack of
+another install has a function of the name the template will build.
+
+**The instance** is for the request, not for the name. Use one only when another install's Easy Sections function
+listens on the same dataset (its `parameters.event.resource.id` is this project and dataset): without an instance
+both functions take every request. Then choose a short name (the repository's name), and give it to the Blueprint
+(`__INSTANCE__`), the Studio plugin (`instance`), the design-system document (`--instance`) and the test request. An
+install on another dataset of the same project needs no instance: its name already differs.
+
+| The listing shows | Do |
+| --- | --- |
+| no Easy Sections function, or only functions on other datasets | no instance; the name is `easy-sections-<dataset>` |
+| another install's Easy Sections function on this dataset | an instance; the name is `easy-sections-<dataset>-<instance>` |
+| this repository's own stack (a re-run) | keep its instance, and put its function's name into `__FUNCTION_NAME__` ("Update an existing install") |
+
+Record the name and the instance (`fact`), and use this name wherever a command below says `<function name>`.
+
 ## Install
 
 1. Copy the npm package's `function/` into `<repo>/sanity-functions/easy-sections/`. Take the same version the Studio
@@ -54,8 +92,8 @@ variable name; do not ask where the key is. Continue the other steps, and set th
 2. `npm install` inside that folder (it has its own `package.json`; do not add it to a workspace). Add
    `sanity-functions/easy-sections/node_modules` to `.gitignore`.
 3. Copy `<skill>/assets/blueprint/sanity.blueprint.js` next to it as `sanity-functions/sanity.blueprint.js` and fill
-   `__PROJECT_ID__`, `__DATASET__`, `__FUNCTION_DIR__` (`easy-sections`) and `__INSTANCE__` (empty string unless another
-   Easy Sections install listens on the same dataset; then a short name, and the plugin gets the same `instance`).
+   `__PROJECT_ID__`, `__DATASET__`, `__FUNCTION_DIR__` (`easy-sections`), `__INSTANCE__` and `__FUNCTION_NAME__` (both
+   an empty string unless "Function name and instance" above says otherwise).
 4. In that folder: `npm init -y` if there is no `package.json`, `npm install @sanity/blueprints`.
 
 ## Update an existing install
@@ -72,11 +110,15 @@ Function ignores them and generates from the prompt alone.
 2. In `sanity-functions/sanity.blueprint.js`, add `basedOn` and `attachments` to the event projection:
    `projection: '{_id, brief, variant, model, provider, instance, basedOn, attachments}'`. (The new Function reads
    `attachments` from the request itself when the projection lacks it, but keep the Blueprint in step.)
-3. Update the Studio plugin to the same version, and the prompt box: copy the new `GenerateSectionField.tsx` (or add
-   the `OpenInEasySections` line to the project's own field component, `references/studio.md`). The new template imports
-   the attachment pickers from the plugin, so it needs the plugin of the same version. Fill the plugin's `attachments`
-   option from the probe (`references/studio.md`).
-4. Redeploy (hard stop: ask before): `npx @sanity/cli@8.37.1 blueprints deploy` in `sanity-functions/`. The Function
+3. Update the Studio plugin to the same version, and the section type: copy the new templates of
+   `<skill>/assets/studio/` over the project's copies and fill them again (`references/studio.md`). The prompt box
+   imports the attachment pickers from the plugin, so it needs the plugin of the same version. Fill the plugin's
+   `attachments` option from the probe (`references/studio.md`). An install without editable fields (a section type
+   with only the `section` reference) also gets the new site templates (`references/site-fresh.md`).
+4. Keep the Function's name. When the Blueprint is replaced with the new template, put the name the deployed
+   function has (`easy-sections-generate` in installs made before the name came from the dataset) into
+   `__FUNCTION_NAME__`: a function under a new name is a new function, without the key.
+5. Redeploy (hard stop: ask before): `npx @sanity/cli@8.37.1 blueprints deploy` in `sanity-functions/`. The Function
    env (key, model) stays.
 
 ## Deploy (hard stop: ask before)
@@ -87,9 +129,20 @@ npx @sanity/cli@8.37.1 blueprints init --project-id <projectId> --stack-name <st
 npx @sanity/cli@8.37.1 blueprints deploy
 ```
 
+Name the stack like the function (`easy-sections-<dataset>`), so the project's stack list says which install it is.
 `init` may write its own `sanity.blueprint.js`; keep yours (init into a temporary folder and copy its
 `.sanity/blueprint.config.json` if needed). The first deploy takes about 90 s. Commit the Blueprint and
 `.sanity/blueprint.config.json` (no secrets in them).
+
+Right after the first deploy, before you set anything, list the new function's variables:
+
+```bash
+npx @sanity/cli@8.37.1 functions env list <function name>
+```
+
+It must show none. Variables you did not set mean the name is already in use in this project and the new function
+took another install's environment. Do not use them and do not remove them: they belong to that install. Give this
+install another name (an instance, or a distinct `__FUNCTION_NAME__`), deploy again and check again.
 
 ## Key and model (hard stop: ask before)
 
@@ -103,5 +156,6 @@ npx @sanity/cli@8.37.1 functions env list <function name>
 
 For another provider, use its key name and also set `SECTION_MODEL_PROVIDER` (and `SECTION_MODEL` for `openai`), as
 the "Model choice" table says. Run `env add` one call at a time (several in one loop have silently set nothing) and
-check every name with `env list`, which shows names only. Set `EASY_SECTIONS_TARGET_TYPE` when the target type is not
-`generatedSection`.
+check every name with `env list`, which shows names only. Always set `EASY_SECTIONS_TARGET_TYPE` to the plugin's
+`targetType`. In the end `env list` shows exactly the names this run set: the key, `EASY_SECTIONS_TARGET_TYPE`, and
+the provider and model only when the "Model choice" table says to set them.

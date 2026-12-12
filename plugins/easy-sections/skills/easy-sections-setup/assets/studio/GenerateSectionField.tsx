@@ -40,7 +40,9 @@ export function GenerateSection({ onPick, readOnly }: { onPick: (id: string) => 
   const [now, setNow] = useState(() => Date.now());
   // The parent passes a new callback on every render; keep the listener from restarting.
   const pick = useRef(onPick);
-  pick.current = onPick;
+  useEffect(() => {
+    pick.current = onPick;
+  });
 
   const running = Boolean(requestId) && status !== "failed";
 
@@ -127,7 +129,7 @@ export function GenerateSection({ onPick, readOnly }: { onPick: (id: string) => 
           Describe the section
         </Text>
         <Text size={1} muted>
-          A new section in the site's design, or pick an existing one below.
+          {"A new section in the site's design, or pick an existing one below."}
         </Text>
         <TextArea
           fontSize={1}

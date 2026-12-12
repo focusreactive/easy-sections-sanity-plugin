@@ -15,6 +15,12 @@ Check the result before collecting:
 - `rules` names real classes from the project (spot-check five against the CSS);
 - `wrapper` contains `{{MARKUP}}`; `shell` contains `@@CSS@@`, `@@THEME@@` and `@@SECTION@@`;
 - each example uses only classes that exist, marks editable content (`data-text`, `data-link`, …) and has no wrapper;
+- every inline SVG in `examples` is copied from the site's source, and the rules say an icon is copied whole from
+  the listed files, never drawn from memory (the Function's lint rejects path data a browser cannot parse, but not a
+  wrong shape);
+- every arbitrary-value class in `rules` and `examples` (`text-[72px]`, also behind a variant: `2xl:text-[72px]`) is
+  used by one of the `files`: the Function's lint accepts an arbitrary value only when the site's own listed code has
+  it. Add the file that uses it; do not drop a step of the site's scale because of the lint;
 - `fontFaces` URLs are served by the deployed site (its public folder or a font CDN). If the site loads fonts through
   a framework helper (for example `next/font`), copy the font files into the public folder under
   `public/easy-sections/fonts/` and point `fontFaces` there, so the Studio preview renders in the right font.

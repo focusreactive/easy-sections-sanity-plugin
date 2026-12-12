@@ -7,6 +7,7 @@ Read files and run read-only commands only. When a file cannot be read (a permis
 | `sanity.cli` | `npx @sanity/cli@8.37.1 --version` in the Studio app folder |
 | `sanity.login` | `npx @sanity/cli@8.37.1 projects list` exits 0 (do not print the list if it shows other clients' projects; only whether the project id is there) |
 | `sanity.projectId`, `sanity.dataset` | `sanity.config.*` / `sanity.cli.*`, and the env files they read (`NEXT_PUBLIC_SANITY_PROJECT_ID`, `SANITY_STUDIO_PROJECT_ID`, …). Record the file names, not token values |
+| `stacks` | the project's stacks and their functions: `npx @sanity/cli@8.37.1 blueprints stacks --project-id <projectId> --json`, then `blueprints info --stack <stack id> --project-id <projectId> --json` for each. Record per function its name, its dataset and whether it is an Easy Sections function. It decides the Function's name and the instance (`references/function.md`, "Function name and instance") |
 | `studio.path`, `studio.config` | embedded (`app/studio/[[...tool]]/page.tsx` or similar with `NextStudio`) or standalone package; the config file path |
 | `studio.versions` | `sanity` and `@sanity/ui` versions from the app's `node_modules/*/package.json` |
 | `framework` | Next.js (App or Pages router), Astro, Nuxt, SvelteKit, Remix, other |
@@ -16,12 +17,17 @@ Read files and run read-only commands only. When a file cannot be read (a permis
 | `sectionWrapper` | the component every section is wrapped in on the page (container width, vertical padding, theme attribute) |
 | `styling` | `@import "tailwindcss"` in a CSS file → `tailwind-v4`; `tailwind.config.*` → `tailwind-v3`; else `other` |
 | `cssEntry` | the CSS file the site imports globally (where an `@source` line goes) |
-| `existingIntegration` | a document type with an `html` field used by a page-builder section |
+| `richText` | how section body text is edited and rendered: the block content type sections use (a shared type such as `blockContent`, or inline `block` arrays), its link annotation, the serializer (`@portabletext/react` components, or a function that returns an HTML string) and the class on the rich text container |
+| `linkType` | the project's own link object, if sections use one (a shared type or field helper with a URL and a page reference), the GROQ fragment that reads it and the function that resolves it to an href; `none` when links are plain URL strings |
+| `drafts` | how the site shows unpublished content: a draft mode route, the Presentation tool, a preview perspective; `none` when it shows published content only |
+| `previousInstall` | parts a run of this skill left: `sanity-plugin-easy-sections` in the Studio's dependencies and config, `sanity-functions/easy-sections/`, the section type and the renderer from the templates, `.easy-sections/session.json`; `none` otherwise |
 | `pageRoutes` | the document types that are pages of the site (they have a route) and how the route builds each one's path from the document: the slug field, a prefix (`/blog/<slug>`), a locale segment. Read the router (`app/[...slug]`, `app/blog/[slug]`), the page query and the Presentation `resolve` locations if any. Record as `type → GROQ path expression`, for example `page → slug.current`, `article → "/blog/" + slug.current` |
 | `contentTypes` | the content document types a section could be built from (team members, testimonials, case studies, products, posts, events); leave out settings, navigation, header, footer, redirects, forms and other singletons |
 
 Mode rule (record the reason with `decision`):
 
-- page builder found + `existingIntegration` → `integrated`
-- page builder found + Tailwind + no integration → `fresh`
+- page builder found + Tailwind → `fresh`
 - otherwise → `incompatible`, with the missing piece named
+
+`previousInstall` does not change the mode: the run is `fresh`, and each step checks and repairs what the earlier run
+left (`SKILL.md`, "Mode").

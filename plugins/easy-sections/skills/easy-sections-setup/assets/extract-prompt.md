@@ -59,5 +59,16 @@ elements, `data-richtext="name"` (with the rich text class) on body text contain
 images, `data-link="name"` on every `<a>`, `data-group="name"` on each repeated item, `data-required` on fields the
 section cannot do without.
 
+Arbitrary values (`text-[72px]`, `2xl:mt-[3px]`): the generator's lint accepts such a class only when one of the
+`files` you list uses the same utility. When the rules or the examples need one that the site itself uses, add the
+file that uses it to `files` (the section wrapper and the heading primitive are typical). Never write an arbitrary
+value the site's own code does not have: name the nearest step of the scale instead.
+
+Icons: say where the site's icons come from (inline SVG, an icon component, a sprite, an icon font) and how a section
+places one (size, stroke, colour classes). For inline SVG, give each icon the examples use as complete markup copied
+from the source, character by character, and list the icon files in `files`. Write in the rules that an icon is
+copied whole from those files and never drawn from memory, and that a section does without an icon when the files
+have no fitting one. The generator's lint rejects SVG a browser cannot parse (path data, `points`, `viewBox`).
+
 Be exact: the generator will copy what you write. When done, reply with one line: the path you wrote and the number
 of sections you read.

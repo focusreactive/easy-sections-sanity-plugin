@@ -28,13 +28,16 @@ dark theme on the right.</sub>
 
 ## On the page
 
-In `integrated` mode the generated section is one more section type in the page builder. The editor adds it next to
-the native sections and edits its texts, images and links as fields.
+The generated section is one more section type in the page builder. The setup skill adds the type to the Studio and
+its renderer to the site. The editor adds it next to the native sections and picks a generated section, or generates
+one right there: an empty item shows a prompt box, and the item picks the new section when it is ready.
 
-In `fresh` mode the skill adds the section type and the renderer to a site that had no generated sections before.
-
-The editor can also generate right on the page: an empty generated-section item in the page builder shows a prompt
-box, and the item picks the new section when it is ready. The skill adds this box to the project's Studio.
+Under the picked section the item lists the section's texts, rich texts, images and links as regular fields of the
+page, each with the generated value. The editor changes a text in place, edits a rich text in the Portable Text
+editor, replaces an image, and points a link to a URL or to a page of the site. A field that is not changed shows
+what was generated, "Reset to generated" goes back to it, and a field the section marks as required cannot be
+emptied. The site fills the values into the section by field name and renders it in its own section wrapper; rich
+text goes through the site's own markup.
 
 To change a generated section, the editor opens it in the section editor (**Open in Easy Sections** under a picked
 section on the page, or its card in the tool), optionally selects elements on the frame, writes what to change ("make
@@ -87,10 +90,10 @@ extracts the design system, deploys the Function, installs the plugin and proves
    
 
 3. The skill:
-   - probes the project and picks a mode: `integrated` (the project already renders generated sections), `fresh`
-     (it adds the section type and renderer), or `incompatible` (it stops and says why);
+   - probes the project, and stops with the reason when it is incompatible (no Sanity page builder, no Tailwind);
    - extracts the design system into a dataset document;
-   - installs the plugin, the prompt box in the page builder, the Function and the Blueprint;
+   - installs the plugin, the Function and the Blueprint;
+   - adds the generated-section type to the page builder (prompt box, editable fields) and its renderer to the site;
    - stops and asks before every write to Sanity, every deploy and before it needs your model key (see below);
    - generates a test section, places it on a page and writes a report.
 
@@ -148,8 +151,9 @@ flowchart LR
   is attached shows as chips with thumbnails above the prompt.
 - **The Function** runs on every new request. Its model, provider and key are environment variables of the Function,
   never stored in code or in the dataset.
-- **The site** renders the generated section through its own renderer, inside its own section wrapper. New sections'
-  classes reach a deployed site with the next build.
+- **The site** renders the generated section through its own renderer, inside its own section wrapper, with the
+  page's values filled into the section's named fields. New sections' classes reach a deployed site with the next
+  build.
 
 ### The generator
 
@@ -203,17 +207,35 @@ Haiku 5.5 is the low-cost setting (under $0.01), with looser spacing and wrappin
 ## Status
 
 Version 0.1. It has been installed by the setup skill on a Next.js site without any prior integration and on an
-Astro site with a standalone Studio, and by hand on a Next.js site that already rendered generated sections. Known
-gaps:
+Astro site with a standalone Studio, and by hand on a Next.js site that already rendered generated sections.
 
-- In `fresh` installs the section renders as generated: its texts are not yet editable as fields on the page.
+Last full check, 2026-12-12: two fresh installs in a row by the setup skill, each from a clean Claude Code session,
+on a Next.js 16 site with Sanity 6 and Tailwind 4 (an embedded Studio, the site's own link type, draft mode and the
+Presentation tool). Both passed without a repair by hand. A second agent then checked each install in the Studio
+and on the site:
+
+- the install: the typecheck passes, the site and the Studio start, no file of an existing section is changed;
+- a section generated from the prompt box in a page item, placed by itself, rendered in the site's wrapper and
+  styles at desktop and mobile width, with no console error;
+- editable fields: the item lists the section's texts, rich texts, images and links with the generated values;
+  a change of each kind shows on the draft page, a link to a page renders the page's path, "Reset to generated"
+  goes back, and an emptied required field is a validation error that disables Publish;
+- refining: a follow-up prompt on a selected element makes a new version, and Apply puts it on the page with the
+  page's own values kept.
+
+The plugin in these runs was the local 0.1.4 build, not the npm package: the templates of the setup skill need it.
+
+Known gaps:
+
 - No path yet for Tailwind v3 or plain CSS sites.
-- Refining a section (a follow-up prompt that makes a new version) needs the Function and the Blueprint of this
-  version: an install made before it must update both (see the setup skill's `references/function.md`). Checked on
-  the Function code with real sections and lint; not yet run end to end in a Studio.
-- Attachments (images, documents, links, reference sections next to the prompt) need the Function and the Blueprint
-  of this version too. Checked on the Function code with real attachments, lint and three runs; not yet run end to end
-  in a Studio.
+- Editable fields come from the setup skill's Next.js templates; the Astro path has no check of them yet.
+- Click-to-edit in the Presentation tool does not reach the fields of a generated section: the editor changes them
+  in the page form.
+- Refining and attachments need the Function and the Blueprint of this version: an install made before it must
+  update both (see the setup skill's `references/function.md`).
+- Attachments (images, documents, links, reference sections next to the prompt): in both runs the installer
+  generated a section from all four kinds through the Studio pickers; the second agent did not repeat it. The tool
+  does not show the attachments of a finished request.
 - The Function is copied into your project; updating means copying the new version and redeploying.
 
 ## Development

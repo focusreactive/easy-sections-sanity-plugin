@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { __unstable__loadDesignSystem } from 'tailwindcss'
 import { isError, lintMarkup, lintMarks } from './lint-core.mjs'
+import { lintSvg } from './lint-svg.mjs'
 
 const require = createRequire(import.meta.url)
 const twDir = path.dirname(require.resolve('tailwindcss/package.json'))
@@ -17,11 +18,12 @@ function classSelectorsOf(css) {
   return new Set([...css.matchAll(/(?<![\w-])\.([a-z][a-z0-9_-]*)/gi)].map((m) => m[1]))
 }
 
+// A class can start with a digit or `@` when it has a variant: `2xl:text-[72px]`, `@lg:mt-[3px]`.
 function sourceTokens(files) {
   const out = new Map()
   for (const f of files) {
-    for (const t of f.text.split(/[\s"'`{}(),;<>=]+/)) if (/^[a-z!-]/.test(t) && !out.has(t)) out.set(t, f.path)
-    for (const t of f.text.split(/[\s"'`]+/)) if (/^[a-z!\[-]/.test(t) && t.includes('[') && /[\])]$/.test(t) && !out.has(t)) out.set(t, f.path)
+    for (const t of f.text.split(/[\s"'`{}(),;<>=]+/)) if (/^[a-z0-9@!-]/.test(t) && !out.has(t)) out.set(t, f.path)
+    for (const t of f.text.split(/[\s"'`]+/)) if (/^[a-z0-9@!\[-]/.test(t) && t.includes('[') && /[\])]$/.test(t) && !out.has(t)) out.set(t, f.path)
   }
   return out
 }
@@ -55,7 +57,7 @@ export async function makeLinter(ds) {
     projectSourceTokens,
   }
   return function lint(html) {
-    const findings = [...lintMarkup(html, ctx, 'generated'), ...lintMarks(html, { richTextClass: ds.richTextClass ?? undefined })]
+    const findings = [...lintMarkup(html, ctx, 'generated'), ...lintMarks(html, { richTextClass: ds.richTextClass ?? undefined }), ...lintSvg(html)]
     const errors = findings.filter(isError)
     return { errors: errors.length, warnings: findings.length - errors.length, findings: findings.map((f) => ({ rule: f.rule, severity: isError(f) ? 'error' : 'warning', detail: f.detail })) }
   }

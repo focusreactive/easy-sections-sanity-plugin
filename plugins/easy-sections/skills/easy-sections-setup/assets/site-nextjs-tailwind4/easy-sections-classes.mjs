@@ -1,3 +1,9 @@
+// Easy Sections: keeps the classes of the generated sections in the site's CSS.
+// Tailwind makes CSS only for classes it finds in scanned files, and generated sections live in the dataset. This
+// script reads the published generated sections and writes their class lists into one file that Tailwind scans.
+// It runs before the build and before the dev server starts (the package script `easy-sections:classes`); run it
+// again after a new section is generated. Commit the file it writes.
+// Without the project id or dataset in the env, or when the query fails, it keeps the file it wrote last.
 import fs from 'node:fs'
 import path from 'node:path'
 

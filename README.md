@@ -248,6 +248,11 @@ npm run build
 The plugin source is in `packages/sanity-plugin-easy-sections/src`, the Function in `function/`. The class lint in
 `function/lib/lint-core.mjs` is a bundled build of the lint used by FocusReactive's Section Studio.
 
+## Built by FocusReactive
+
+We are a Sanity agency partner. We build and maintain Sanity + Next.js sites: custom Studio, migrations, custom
+plugins. [Work with us](https://focusreactive.com/sanity-expert-agency/).
+
 ## License
 
 MIT, © FocusReactive.

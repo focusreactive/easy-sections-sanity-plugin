@@ -1,11 +1,6 @@
-import fs from 'node:fs'
-import { createRequire } from 'node:module'
-import path from 'node:path'
 import { compile } from 'tailwindcss'
 import { schemaOf } from './lint-core.mjs'
-
-const require = createRequire(import.meta.url)
-const twDir = path.dirname(require.resolve('tailwindcss/package.json'))
+import { tailwindOptions } from './tailwind.mjs'
 
 export const SLOT_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 1 1' preserveAspectRatio='none'%3E%3Crect width='1' height='1' fill='%23cfd3d8'/%3E%3C/svg%3E"
 
@@ -18,13 +13,8 @@ function candidatesOf(...docs) {
 }
 
 export async function sectionCss(ds, html) {
-  const compiler = await compile(`@import "tailwindcss";\n${ds.designCss}`, {
-    base: twDir,
-    async loadStylesheet(id, base) {
-      const file = id === 'tailwindcss' ? path.join(twDir, 'index.css') : path.resolve(base, id.startsWith('tailwindcss/') ? path.join(twDir, id.slice(12)) : id)
-      return { path: file, base: path.dirname(file), content: fs.readFileSync(file, 'utf8') }
-    },
-  })
+  const compiler = await compile(`@import "tailwindcss";
+${ds.designCss}`, tailwindOptions)
   const css = compiler.build(candidatesOf(html, ds.shell ?? ds.wrapper))
   return `${ds.previewHead ?? ''}\n${css}`
 }

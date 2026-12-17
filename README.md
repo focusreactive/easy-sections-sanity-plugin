@@ -18,6 +18,11 @@ regular fields that editors fill on each page.
 A one-time setup in your website repository connects Easy Sections to your site: a coding agent runs the setup skill
 from this repository. After that, editors make new sections in Studio without new code.
 
+One thing needs the site's build: a new section's classes reach the site's CSS with the next build after it is
+published (the build collects the classes of the published sections), so start one on publish, for example with a
+deploy hook. Until then the site shows the section's content without its styles. The Easy Sections tool in Studio shows it styled
+without a build.
+
 ![Generated sections in the design system of a test site](docs/images/generated-sections.jpg)
 
 <sub>Sections generated in the design system of Verdant Labs, a test site: pricing, showcase, webinar and results.</sub>

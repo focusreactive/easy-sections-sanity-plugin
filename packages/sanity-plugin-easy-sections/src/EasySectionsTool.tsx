@@ -40,7 +40,7 @@ export function EasySectionsTool({ apiVersion, targetType, instance }: ToolOptio
           sections={sections}
           requests={requests}
           loaded={sectionsLoaded && requestsLoaded}
-          designSystem={ds.state}
+          designSystem={ds}
           theme={ds.themes[0] ?? "light"}
           onOpen={open}
         />

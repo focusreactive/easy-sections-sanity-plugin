@@ -39,3 +39,10 @@ The script uses the Sanity CLI login (or `SANITY_AUTH_TOKEN`). The dry run print
 means the file slice is too big: cut `files` to the most typical sections and primitives. Typical: 100–200 KB.
 
 Record `design-system` done with the sizes. Re-running this step later updates generation without a redeploy.
+
+Generate stays off in the Studio, and the Function refuses a request, until the document passes the plugin's
+checklist (`checkDesignSystem` in the package): a colour palette (3 or more colour tokens, or `colors` in a Tailwind
+config), the fonts (a font token, `font-family`, `@font-face`, `next/font`, a web font link, or font families named in
+`rules`), and 2 or more basic elements (button, link, card, heading, input, badge, image, avatar, container, nav) in
+`rules`, `examples` or `files`. When the tool's home shows "Set up the design system first", it lists what is
+missing: add it to the extract and collect again.

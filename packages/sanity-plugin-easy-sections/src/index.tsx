@@ -31,7 +31,7 @@ export type EasySectionsOptions = {
 export const easySections = definePlugin<EasySectionsOptions | void>((options) => {
   const targetType = options?.targetType ?? "generatedSection";
   const apiVersion = options?.apiVersion ?? "2025-01-01";
-  const settings = { apiVersion, targetType, attachments: options?.attachments ?? {} };
+  const settings = { apiVersion, targetType, instance: options?.instance, attachments: options?.attachments ?? {} };
   return {
     name: "sanity-plugin-easy-sections",
     schema: { types: [requestType(targetType), designSystemType, ...(options?.defineTargetType ? [minimalSectionType(targetType)] : [])] },
@@ -58,4 +58,6 @@ export const easySections = definePlugin<EasySectionsOptions | void>((options) =
 export { previewDocument } from "./preview";
 export { ATTACHMENT_LIMITS, AttachmentChips, AttachmentsInput, attachmentSummary, type AttachmentKind, type AttachmentOptions, type EasySectionAttachment } from "./attachments";
 export { DESIGN_SYSTEM_ID, DESIGN_SYSTEM_TYPE, REQUEST_TYPE } from "./schema";
+export { checkDesignSystem, designSystemMessage, type DesignSystemCheck } from "./design-system-check";
+export { DesignSystemNotice, useDesignSystemGate } from "./design-system-gate";
 export { EASY_SECTIONS_INTENT, OpenInEasySections, useEasySectionsLink } from "./link";

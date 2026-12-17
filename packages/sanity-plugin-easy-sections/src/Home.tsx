@@ -9,6 +9,8 @@ import { useClient } from "sanity";
 import { AttachmentsInput, attachmentSummary, type EasySectionAttachment } from "./attachments";
 import { chainsOf, type Chain } from "./chains";
 import { clock, isActive, when, type Request } from "./data";
+import type { DesignSystemCheck } from "./design-system-check";
+import { DesignSystemNotice } from "./design-system-gate";
 import { REQUEST_TYPE } from "./schema";
 import { SectionThumb } from "./SectionThumb";
 
@@ -106,7 +108,7 @@ export function Home({
   sections: Parameters<typeof chainsOf>[0];
   requests: Request[];
   loaded: boolean;
-  designSystem: "checking" | "ok" | "missing";
+  designSystem: { state: string; check: DesignSystemCheck | null };
   theme: string;
   onOpen: (sectionId: string) => void;
 }) {
@@ -121,8 +123,9 @@ export function Home({
   const pending = requests.filter((r) => !r.basedOn && (isActive(r) || (r.status === "failed" && Date.now() - Date.parse(r._createdAt) < FAILED_SHOWN_MS)));
   const refining = new Set(requests.filter((r) => r.basedOn && isActive(r)).map((r) => r.basedOn!._ref));
 
+  const ready = designSystem.state === "ok";
   const create = async () => {
-    if (!prompt.trim()) return;
+    if (!prompt.trim() || !ready) return;
     setBusy(true);
     setError(null);
     try {
@@ -146,11 +149,7 @@ export function Home({
             and ask for changes: each change makes a new version, and Apply puts the latest one on the pages that use the section.
           </Text>
         </Stack>
-        {designSystem === "missing" ? (
-          <Card padding={3} radius={2} tone="caution" border>
-            <Text size={1}>This dataset has no design system document yet. Run the Easy Sections setup in your repository first.</Text>
-          </Card>
-        ) : null}
+        <DesignSystemNotice check={designSystem.check} />
         <Card padding={4} radius={3} border shadow={1} style={{ maxWidth: 760 }}>
           <Stack gap={3}>
             <Text size={2} weight="semibold">
@@ -175,7 +174,7 @@ export function Home({
             />
             <AttachmentsInput value={attachments} onChange={setAttachments} readOnly={busy} />
             <Flex gap={3} align="center">
-              <Button data-easy-sections-generate tone="primary" text={busy ? "Sending…" : "Generate"} disabled={busy || !prompt.trim()} onClick={() => void create()} />
+              <Button data-easy-sections-generate tone="primary" text={busy ? "Sending…" : "Generate"} disabled={busy || !prompt.trim() || !ready} onClick={() => void create()} />
               <Text size={1} muted>
                 {error ?? "Runs in a Sanity Function on your model key, 1–2 minutes. Ctrl/⌘ + Enter sends."}
               </Text>

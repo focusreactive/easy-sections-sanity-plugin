@@ -6,6 +6,7 @@ import { useClient } from "sanity";
 
 import type { EasySectionAttachment } from "./attachments";
 import type { SectionMeta } from "./chains";
+import { checkDesignSystem, DESIGN_SYSTEM_CHECK_PROJECTION, type DesignSystemCheck, type DesignSystemCheckInput } from "./design-system-check";
 import { DESIGN_SYSTEM_ID, REQUEST_TYPE } from "./schema";
 
 export type Request = {
@@ -74,17 +75,29 @@ export function useRequests(apiVersion: string, instance?: string) {
   );
 }
 
-/** The design system's themes (`light`, `dark` when it names none), and whether the document exists. */
+/** The design system's themes (`light`, `dark` when it names none) and the gate: whether generation can start. */
 export function useDesignSystem(apiVersion: string, instance?: string) {
   const client = useClient({ apiVersion });
-  const [ds, setDs] = useState<{ state: "checking" | "ok" | "missing"; themes: string[] }>({ state: "checking", themes: ["light", "dark"] });
+  const [ds, setDs] = useState<{ state: "checking" | DesignSystemCheck["status"]; themes: string[]; check: DesignSystemCheck | null }>({
+    state: "checking",
+    themes: ["light", "dark"],
+    check: null,
+  });
   useEffect(() => {
     let live = true;
-    client.fetch<{ themes?: string[] } | null>(`*[_id == $id][0]{themes}`, { id: instance ? `${DESIGN_SYSTEM_ID}.${instance}` : DESIGN_SYSTEM_ID }).then((d) => {
-      if (live) setDs({ state: d ? "ok" : "missing", themes: d?.themes?.length ? d.themes : ["light", "dark"] });
-    });
+    const id = instance ? `${DESIGN_SYSTEM_ID}.${instance}` : DESIGN_SYSTEM_ID;
+    const load = () =>
+      client.fetch<(DesignSystemCheckInput & { themes?: string[] }) | null>(`*[_id == $id][0]{themes, ...${DESIGN_SYSTEM_CHECK_PROJECTION}}`, { id }).then((d) => {
+        if (!live) return;
+        const check = checkDesignSystem(d);
+        setDs({ state: check.status, themes: d?.themes?.length ? d.themes : ["light", "dark"], check });
+      });
+    void load();
+    // The setup writes the document while the Studio may be open: check again when it changes.
+    const sub = client.listen(`*[_id == $id]`, { id }, { visibility: "query", events: ["mutation"] }).subscribe(() => void load());
     return () => {
       live = false;
+      sub.unsubscribe();
     };
   }, [client, instance]);
   return ds;

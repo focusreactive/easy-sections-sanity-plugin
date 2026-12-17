@@ -1,3 +1,6 @@
+// @sanity/ui 4 ships its static styles as a stylesheet: import it, or the plugin's UI has no styles in a Studio that runs
+// another @sanity/ui major (Studio 5 runs 3).
+import "@sanity/ui/styles.css";
 import { definePlugin } from "sanity";
 import { route } from "sanity/router";
 

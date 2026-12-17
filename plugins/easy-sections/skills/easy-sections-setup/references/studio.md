@@ -3,7 +3,7 @@
 ## The plugin
 
 1. Add the package to the Studio app with the project's package manager: `npm install sanity-plugin-easy-sections`
-   (`pnpm add`, `yarn add`). Peer dependencies: `sanity` 5 or 6, `@sanity/ui` 3 or 4, React 18 or 19.
+   (`pnpm add`, `yarn add`). Peer dependencies: `sanity` 5, 6 or 7 and React 19 (`@sanity/ui` 4 comes with the plugin).
 2. Register it in the config's `plugins` after `structureTool()` and `presentationTool()`, so "Easy Sections" is the
    third tab (the second when there is no Presentation tool). Never put it first: the first tool is the Studio's start
    page.
@@ -51,8 +51,9 @@ existing section types first and follow their structure (file locations, naming,
 | `GenerateSectionField.tsx` | The `section` field: the prompt box while no section is picked, "Open in Easy Sections" once one is | Fill `__INSTANCE__` (empty string unless the Blueprint and the plugin use an instance). Keep the `API_VERSION` unless the project pins another one |
 | `EasySectionFieldsInput.tsx` | The input of `values` ("Content"): one input per field of the picked section. Also the inputs of a value's image (another image drops the old alt text) and link (another kind of target drops the fields of the first) | Nothing |
 | `easy-section-fields.ts` | The field list, the generated values, the start values, the validation | Only the places marked "Adapt", when the project has its own link type or rich text (see [site-fresh.md](site-fresh.md), "Adapt the link and the rich text") |
+| `easy-section-form-internals.ts` | Three Studio form APIs the Content input needs (`FormInput`, `useFormCallbacks`, `FormCallbacksProvider`); Studio has no public replacement for them | The import source, by the project's installed `sanity` version (the probe's `studio.versions`, resolved from the Studio folder, not the repository root): 6.28 or later, 7 included, keeps the internal entry `sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy`; 5.x and 6.x before 6.28 import from `"sanity"`. Studio 7 removed them from `"sanity"`, and the internal entry does not exist before 6.28 |
 
-1. Copy the four files where the project keeps a section's schema and its custom inputs (one folder for the section
+1. Copy the five files where the project keeps a section's schema and its custom inputs (one folder for the section
    is fine), named the way the project names files and components. In a project with a standalone Studio they go
    into the Studio package.
 2. Register the type where the project registers section types, and add it to the page builder array's `of` list.

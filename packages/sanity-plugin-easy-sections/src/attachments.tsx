@@ -8,9 +8,10 @@
 // options (`attachments`) narrow them.
 import { Badge, Box, Button, Card, Dialog, Flex, Spinner, Stack, Text, TextInput } from "@sanity/ui";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Preview, useClient, useSchema, type ObjectSchemaType, type SchemaType } from "sanity";
+import { useClient, useSchema, type ObjectSchemaType, type SchemaType } from "sanity";
 
 import { chainsOf, type SectionMeta } from "./chains";
+import { DocPreview } from "./DocPreview";
 import { DESIGN_SYSTEM_TYPE, REQUEST_TYPE } from "./schema";
 import { SectionThumb } from "./SectionThumb";
 
@@ -131,7 +132,7 @@ export function AttachmentChips({ value, onChange }: { value?: EasySectionAttach
             <Flex align="center" gap={2}>
               {schemaType ? (
                 <Box flex={1} style={{ minWidth: 0 }}>
-                  <Preview schemaType={schemaType} value={{ _id: a.ref, _type: schemaType.name }} layout="default" />
+                  <DocPreview id={a.ref} schemaType={schemaType} />
                 </Box>
               ) : (
                 <>
@@ -746,7 +747,7 @@ function DocumentPicker({ kind, chosen, onClose, onDone }: PickerProps & { kind:
             <PickCard key={r._id} id={r._id} on={on} disabled={blocked} title={blocked ? "This page has no path" : title} onToggle={() => !blocked && selection.toggle({ ref: r._id, title, ...(path ? { path } : {}) })}>
               <Stack gap={2}>
                 <Box style={{ paddingRight: 24, pointerEvents: "none" }}>
-                  {t ? <Preview schemaType={t.schemaType} value={{ _id: r._id, _type: r._type }} layout="default" /> : <Text size={1}>{title}</Text>}
+                  {t ? <DocPreview id={r._id} schemaType={t.schemaType} /> : <Text size={1}>{title}</Text>}
                 </Box>
                 {link ? <Mono accent>{path ?? "no path"}</Mono> : null}
                 <Flex gap={2} align="center">

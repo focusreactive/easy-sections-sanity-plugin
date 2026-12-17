@@ -1,12 +1,7 @@
-import fs from 'node:fs'
-import { createRequire } from 'node:module'
-import path from 'node:path'
 import { __unstable__loadDesignSystem } from 'tailwindcss'
 import { isError, lintMarkup, lintMarks } from './lint-core.mjs'
 import { lintSvg } from './lint-svg.mjs'
-
-const require = createRequire(import.meta.url)
-const twDir = path.dirname(require.resolve('tailwindcss/package.json'))
+import { tailwindOptions } from './tailwind.mjs'
 
 function themeVarsOf(css) {
   const vars = new Set()
@@ -32,13 +27,7 @@ const isArbitrary = (c) => /\[[^\]]+\]|\([^)]*\)/.test(c)
 
 export async function makeLinter(ds) {
   const css = `@import "tailwindcss";\n${ds.designCss}`
-  const system = await __unstable__loadDesignSystem(css, {
-    base: twDir,
-    async loadStylesheet(id, base) {
-      const file = id === 'tailwindcss' ? path.join(twDir, 'index.css') : path.resolve(base, id.startsWith('tailwindcss/') ? path.join(twDir, id.slice(12)) : id)
-      return { path: file, base: path.dirname(file), content: fs.readFileSync(file, 'utf8') }
-    },
-  })
+  const system = await __unstable__loadDesignSystem(css, tailwindOptions)
   const cache = new Map()
   const projectSourceTokens = sourceTokens(ds.files ?? [])
   const ctx = {

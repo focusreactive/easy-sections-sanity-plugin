@@ -14,15 +14,12 @@
 import { Box, Button, Card, Flex, Stack, Text, TextArea } from "@sanity/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  FormCallbacksProvider,
-  FormInput,
   PatchEvent,
   insert,
   set,
   setIfMissing,
   unset,
   useClient,
-  useFormCallbacks,
   useFormValue,
   type ArrayOfObjectsInputProps,
   type FormPatch,
@@ -44,6 +41,7 @@ import {
   type Row,
   type StoredValue,
 } from "./easy-section-fields";
+import { FormCallbacksProvider, FormInput, useFormCallbacks } from "./easy-section-form-internals";
 
 type SectionDoc = { schema?: string | null; html?: string | null };
 

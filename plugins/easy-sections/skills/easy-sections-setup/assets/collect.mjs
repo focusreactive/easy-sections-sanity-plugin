@@ -15,7 +15,7 @@ if (missing.length) console.error(`skipped missing paths: ${missing.join(', ')}`
 
 const designCss = x.cssEntries
   .filter((rel) => fs.existsSync(path.join(root, rel)))
-  .map((rel) => `/* ${rel} */\n` + read(rel).split('\n').filter((l) => !/^\s*@(import|plugin|source|reference)\b/.test(l)).join('\n'))
+  .map((rel) => `/* ${rel} */\n` + read(rel).split('\n').filter((l) => !/^\s*@(import|source|reference)\b/.test(l)).join('\n'))
   .join('\n\n')
 const SECRET = /(^|\/)\.env|lock|\.pem$|\.key$/i
 const files = x.files

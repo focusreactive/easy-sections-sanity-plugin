@@ -1,10 +1,27 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-white.svg">
+  <img src="docs/images/logo.svg" alt="Easy Sections logo" width="96" height="96">
+</picture>
+
 # Easy Sections for Sanity
 
-Describe a section in Sanity Studio and get it in your site's own design in about a minute.
+Describe a page section in Sanity Studio. Get it in your site's own design, with its texts, images and links as
+regular fields that editors fill on each page.
 
-Easy Sections generates page sections from a prompt. The generator runs as a Sanity Function in your own Sanity
-project, on your own model key, and follows your site's design system: its Tailwind classes, its section anatomy, its
-buttons and themes. Nothing runs on our servers, and there is no extra service to host.
+- **Your content goes in.** Attach documents, images and pages to the prompt. The generator writes their content into
+  the section, and its links point to the pages.
+- **Your editors keep control.** Every placement of the section has its own values. Change a text, swap an image or
+  point a link to a page, and the section on the site follows.
+- **Your design, your accounts.** The generator runs as a Sanity Function in your project, on your model key, and uses
+  only your Tailwind classes. Nothing runs on our servers.
+
+A one-time setup in your website repository connects Easy Sections to your site: a coding agent runs the setup skill
+from this repository. After that, editors make new sections in Studio without new code.
+
+One thing needs the site's build: a new section's classes reach the site's CSS with the next build after it is
+published (the build collects the classes of the published sections), so start one on publish, for example with a
+deploy hook. Until then the site shows the section's content without its styles. The Easy Sections tool in Studio
+shows it styled without a build.
 
 ![Generated sections in the design system of a test site](docs/images/generated-sections.jpg)
 
@@ -19,7 +36,7 @@ exists. The editor describes a section, presses **Generate** and sees the card i
 A card opens the section editor: one frame with the section at mobile, tablet, laptop or desktop width, in each theme
 of the design system; a panel with the section's fields (the texts, images and links a page fills) and their values;
 and a prompt at the bottom. Clicking an element on the frame selects it and highlights its field, and the reverse.
-Field edits show in the frame only and are not saved.
+Field values you try in the editor are a preview only. The page keeps its own values.
 
 ![The Easy Sections tool with a generated section, dark theme preview, desktop](docs/images/studio-result.png)
 
@@ -38,6 +55,26 @@ editor, replaces an image, and points a link to a URL or to a page of the site. 
 what was generated, "Reset to generated" goes back to it, and a field the section marks as required cannot be
 emptied. The site fills the values into the section by field name and renders it in its own section wrapper; rich
 text goes through the site's own markup.
+
+### Your content in a generated section
+
+The generator marks what an editor may change:
+
+```html
+<section>
+  <img data-image="background" src="…" alt="Wind farm at dusk">
+  <h2 data-text="heading">Every turbine gets its own all-clear</h2>
+  <ul>
+    <li data-group="item"><span data-text="label">Strike alerts per turbine</span></li>
+    <li data-group="item"><span data-text="label">Automatic shutdown window</span></li>
+  </ul>
+  <a data-link="cta" href="/grids">See how grids use Acme</a>
+</section>
+```
+
+On the page, these marks are fields: `background`, `heading`, `item[1].label`, `item[2].label`, `cta`. Each
+placement of the section stores its own values. The site puts them in by field name when it renders the page, and
+`cta` can point to a page document, so the link follows the page's slug.
 
 To change a generated section, the editor opens it in the section editor (**Open in Easy Sections** under a picked
 section on the page, or its card in the tool), optionally selects elements on the frame, writes what to change ("make
@@ -71,7 +108,7 @@ extracts the design system, deploys the Function, installs the plugin and proves
 
 ## Requirements
 
-- A Sanity project with Sanity Studio 5 or 6, and a plan that allows Functions.
+- A Sanity project with Sanity Studio 5, 6 or 7, and a plan that allows Functions.
 - A site styled with Tailwind CSS v4. Next.js is the tested path; other frameworks work if the agent can adapt the
   site templates (tested on Astro). Tailwind v3 and plain CSS are not supported yet.
 - A model key: OpenRouter (any model it serves), Anthropic or OpenAI.
@@ -106,7 +143,7 @@ extracts the design system, deploys the Function, installs the plugin and proves
 4. Open Sanity Studio, go to **Easy Sections** (or add an empty generated section to a page), describe a section and
    press **Generate**.
 
-A typical setup takes 5 to 10 minutes of agent time.
+A typical setup takes 30 to 40 minutes of agent time, most of it in the final checks.
 
 Other agents: copy `plugins/easy-sections/skills/easy-sections-setup/` into the agent's skills folder.
 
@@ -224,6 +261,18 @@ and on the site:
   page's own values kept.
 
 The plugin in these runs was the local 0.1.4 build, not the npm package: the templates of the setup skill need it.
+
+Studio 7 check, 2026-12-17, with the 0.1.5 package: the tool and the attachment pickers load with no console error
+in Studio 7.1.0, 6.28.2 and 5.31.2, and the package typechecks against all three. The setup skill's page-builder
+templates typecheck against Studio 7.1.0.
+
+Clean template check, 2026-12-17: the setup skill installed Easy Sections 0.1.5 into Sanity's own
+`sanity-template-nextjs-clean` (Next.js 16, Tailwind 4, a standalone Studio raised to 7.1.0) from a clean headless
+Claude Code session, with no hints about the site, in 19 minutes and without a repair by hand. Typecheck and lint
+pass. With `next build` and `next start`, a section published after the build shows its classes only after the next
+build. In Studio 7.1.0 on that site, the page builder's prompt box made a section in 15 seconds for $0.07 (one
+generation, lint clean); a text, an image and a button label changed on the page reached the site, and "Reset to
+generated" brought the generated text back. The section has two columns on desktop and one on mobile.
 
 Known gaps:
 

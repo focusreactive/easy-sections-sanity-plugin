@@ -29,7 +29,7 @@ Paths below are relative to this skill's folder (`<skill>`).
 | --- | --- | --- |
 | Studio plugin `sanity-plugin-easy-sections` | npm | the Studio app's dependencies and `sanity.config` |
 | The generation Function | the npm package's `function/` folder (same version as the plugin) | `<repo>/sanity-functions/easy-sections/` (or the project's existing functions folder) |
-| The page-builder section type: prompt box, editable fields, validation | `<skill>/assets/studio/` (`easy-section.schema.ts`, `GenerateSectionField.tsx`, `EasySectionFieldsInput.tsx`, `easy-section-fields.ts`) | the Studio's schema and the page builder array |
+| The page-builder section type: prompt box, editable fields, validation | `<skill>/assets/studio/` (`easy-section.schema.ts`, `GenerateSectionField.tsx`, `EasySectionFieldsInput.tsx`, `easy-section-fields.ts`, `easy-section-form-internals.ts`) | the Studio's schema and the page builder array |
 | Blueprint | `<skill>/assets/blueprint/sanity.blueprint.js` | the folder that holds the Function, next to it |
 | The design-system document | `<skill>/assets/extract-prompt.md` + `<skill>/assets/collect.mjs` | the dataset (`easySections.designSystem`) |
 | Site side: query, fill helper, renderer, classes script | `<skill>/assets/site-nextjs-tailwind4/` (`easy-section-data.ts`, `fill-section.ts`, `EasySection.tsx`, `easy-sections-classes.mjs`) | the site's page query, section registry and build |

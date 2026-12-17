@@ -1,12 +1,50 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/focusreactive/easy-sections-sanity-plugin/main/docs/images/logo-white.png">
+  <img src="https://raw.githubusercontent.com/focusreactive/easy-sections-sanity-plugin/main/docs/images/logo.png" alt="Easy Sections logo" width="96" height="96">
+</picture>
+
 # Easy Sections for Sanity
 
-Describe a section in Sanity Studio and get it in your site's own design in about a minute.
+Describe a page section in Sanity Studio. Get it in your site's own design, with its texts, images and links as
+regular fields that editors fill on each page.
 
-Easy Sections generates page sections from a prompt. The generator runs as a Sanity Function in your own Sanity
-project, on your own model key, and follows your site's design system: its Tailwind classes, its section anatomy, its
-buttons and themes. Nothing runs on our servers.
+- **Your content goes in.** Attach documents, images and pages to the prompt. The generator writes their content into
+  the section, and its links point to the pages.
+- **Your editors keep control.** Every placement of the section has its own values. Change a text, swap an image or
+  point a link to a page, and the section on the site follows.
+- **Your design, your accounts.** The generator runs as a Sanity Function in your project, on your model key, and uses
+  only your Tailwind classes. Nothing runs on our servers.
+
+A one-time setup in your website repository connects Easy Sections to your site: a coding agent runs the setup skill
+from the [GitHub repository](https://github.com/focusreactive/easy-sections-sanity-plugin). After that, editors make
+new sections in Studio without new code.
+
+One thing needs the site's build: a new section's classes reach the site's CSS with the next build after it is
+published (the build collects the classes of the published sections), so start one on publish, for example with a
+deploy hook. Until then the site shows the section's content without its styles. The Easy Sections tool in Studio
+shows it styled without a build.
 
 ![Generated sections in the design system of a test site](https://cdn.jsdelivr.net/npm/sanity-plugin-easy-sections/docs/generated-sections.jpg)
+
+## Your content in a generated section
+
+The generator marks what an editor may change:
+
+```html
+<section>
+  <img data-image="background" src="…" alt="Wind farm at dusk">
+  <h2 data-text="heading">Every turbine gets its own all-clear</h2>
+  <ul>
+    <li data-group="item"><span data-text="label">Strike alerts per turbine</span></li>
+    <li data-group="item"><span data-text="label">Automatic shutdown window</span></li>
+  </ul>
+  <a data-link="cta" href="/grids">See how grids use Acme</a>
+</section>
+```
+
+On the page, these marks are fields: `background`, `heading`, `item[1].label`, `item[2].label`, `cta`. Each
+placement of the section stores its own values. The site puts them in by field name when it renders the page, and
+`cta` can point to a page document, so the link follows the page's slug.
 
 ## What is in this package
 
@@ -40,7 +78,7 @@ The agent stops twice and waits for you. This is expected:
 
 ## Requirements
 
-Sanity Studio 5 or 6, a plan that allows Functions, a Tailwind CSS v4 site, a model key (OpenRouter, Anthropic or
+Sanity Studio 5, 6 or 7, a plan that allows Functions, a Tailwind CSS v4 site, a model key (OpenRouter, Anthropic or
 OpenAI). Node.js 20.19 or 22.12 and newer.
 
 ## Plugin options
@@ -81,5 +119,12 @@ A link that opens a generated section in the tool's section editor, for the page
 
 Setup details, configuration, the generator and the Function variables are in the
 [repository README](https://github.com/focusreactive/easy-sections-sanity-plugin#readme).
+
+## Built by FocusReactive
+
+We are a Sanity agency partner. We build and maintain Sanity + Next.js sites: custom Studio, migrations, custom
+plugins. [Work with us](https://focusreactive.com/sanity-expert-agency/).
+
+## License
 
 MIT, © FocusReactive.

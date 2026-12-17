@@ -270,7 +270,9 @@ Clean template check, 2026-12-17: the setup skill installed Easy Sections 0.1.5 
 `sanity-template-nextjs-clean` (Next.js 16, Tailwind 4, a standalone Studio raised to 7.1.0) from a clean headless
 Claude Code session, with no hints about the site, in 19 minutes and without a repair by hand. Typecheck and lint
 pass. With `next build` and `next start`, a section published after the build shows its classes only after the next
-build. The checks in the Studio (the prompt box, editable fields, Reset to generated) are not run on it yet.
+build. In Studio 7.1.0 on that site, the page builder's prompt box made a section in 15 seconds for $0.07 (one
+generation, lint clean); a text, an image and a button label changed on the page reached the site, and "Reset to
+generated" brought the generated text back. The section has two columns on desktop and one on mobile.
 
 Known gaps:
 

@@ -57,7 +57,7 @@ const CHIP: Record<AttachmentKind, string> = { image: "Image", document: "Docume
 const DEFAULT_PATH = "slug.current";
 const PUBLISHED = `!(_id in path("drafts.**")) && !(_id in path("versions.**"))`;
 
-type Settings = { apiVersion: string; targetType: string; attachments: AttachmentOptions | false };
+type Settings = { apiVersion: string; targetType: string; instance?: string; attachments: AttachmentOptions | false };
 const DEFAULTS: Settings = { apiVersion: "2025-01-01", targetType: "generatedSection", attachments: {} };
 const SettingsContext = createContext<Settings | null>(null);
 
@@ -66,7 +66,8 @@ export function EasySectionsSettings({ value, children }: { value: Settings; chi
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
-const useSettings = () => useContext(SettingsContext) ?? DEFAULTS;
+/** The plugin options (API version, target type, instance, attachments), or the defaults outside the plugin. */
+export const useSettings = () => useContext(SettingsContext) ?? DEFAULTS;
 
 const newKey = () => Math.random().toString(36).slice(2, 12);
 

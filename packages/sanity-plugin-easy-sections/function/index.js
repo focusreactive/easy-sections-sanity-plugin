@@ -2,6 +2,7 @@ import { documentEventHandler } from '@sanity/functions'
 import { createClient } from '@sanity/client'
 import { DESIGN_SYSTEM_ID, generateSection } from './generate.mjs'
 import { resolveAttachments } from './lib/attachments.mjs'
+import { checkDesignSystem, designSystemMessage } from './lib/design-system-check.mjs'
 import { targetDocument } from './lib/section-doc.mjs'
 
 export const handler = documentEventHandler(async ({ context, event }) => {
@@ -14,7 +15,9 @@ export const handler = documentEventHandler(async ({ context, event }) => {
     const env = { ...process.env, ...(model ? { SECTION_MODEL: model } : {}), ...(provider ? { SECTION_MODEL_PROVIDER: provider } : {}) }
     const dsId = instance ? `${DESIGN_SYSTEM_ID}.${instance}` : DESIGN_SYSTEM_ID
     const ds = await client.getDocument(dsId)
-    if (!ds) throw new Error(`No design system document (${dsId}) in this dataset: run the Easy Sections setup`)
+    // The same checklist the Studio runs before Generate: a request made another way stops here with the same message.
+    const gate = designSystemMessage(checkDesignSystem(ds))
+    if (gate) throw new Error(ds ? gate : `${gate} (looked for ${dsId})`)
     // A refine request: `basedOn` is the section to change; the result is a new section document, the source stays as it is.
     const source = basedOn?._ref ? await client.getDocument(basedOn._ref) : null
     if (basedOn?._ref && !source?.html) throw new Error(`The section to change (${basedOn._ref}) is missing or has no HTML`)

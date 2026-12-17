@@ -13,7 +13,14 @@
 import { Box, Button, Card, Flex, Spinner, Stack, Text, TextArea } from "@sanity/ui";
 import { useEffect, useRef, useState } from "react";
 import { set, useClient, type ObjectFieldProps, type Reference } from "sanity";
-import { AttachmentChips, AttachmentsInput, OpenInEasySections, type EasySectionAttachment } from "sanity-plugin-easy-sections";
+import {
+  AttachmentChips,
+  AttachmentsInput,
+  DesignSystemNotice,
+  OpenInEasySections,
+  useDesignSystemGate,
+  type EasySectionAttachment,
+} from "sanity-plugin-easy-sections";
 
 const API_VERSION = "2025-01-01";
 const REQUEST_TYPE = "easySectionRequest";
@@ -38,6 +45,8 @@ export function GenerateSection({ onPick, readOnly }: { onPick: (id: string) => 
   const [status, setStatus] = useState<Request["status"]>();
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  // Generate stays off until the design system passes the checklist (palette, fonts, 2+ basic elements).
+  const gate = useDesignSystemGate();
   // The parent passes a new callback on every render; keep the listener from restarting.
   const pick = useRef(onPick);
   useEffect(() => {
@@ -75,6 +84,7 @@ export function GenerateSection({ onPick, readOnly }: { onPick: (id: string) => 
   }, [client, requestId]);
 
   const start = async () => {
+    if (!gate.ready) return;
     setError(null);
     setStatus(undefined);
     try {
@@ -131,6 +141,7 @@ export function GenerateSection({ onPick, readOnly }: { onPick: (id: string) => 
         <Text size={1} muted>
           {"A new section in the site's design, or pick an existing one below."}
         </Text>
+        <DesignSystemNotice check={gate.check} />
         <TextArea
           fontSize={1}
           rows={4}
@@ -147,7 +158,7 @@ export function GenerateSection({ onPick, readOnly }: { onPick: (id: string) => 
             padding={3}
             tone="primary"
             text="Generate"
-            disabled={readOnly || !prompt.trim()}
+            disabled={readOnly || !prompt.trim() || !gate.ready}
             onClick={() => void start()}
             data-easy-sections-field-generate
           />

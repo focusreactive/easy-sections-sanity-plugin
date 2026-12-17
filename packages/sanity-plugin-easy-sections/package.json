@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-easy-sections",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Generate page sections in Sanity Studio from a prompt, on your own model key, matched to your site's design system",
   "keywords": [
     "sanity",
@@ -32,6 +32,7 @@
     "function",
     "blueprint",
     "docs",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE"
   ],

@@ -274,6 +274,10 @@ build. In Studio 7.1.0 on that site, the page builder's prompt box made a sectio
 generation, lint clean); a text, an image and a button label changed on the page reached the site, and "Reset to
 generated" brought the generated text back. The section has two columns on desktop and one on mobile.
 
+Design system gate, 0.1.6, 2026-12-17: with no design system document in the dataset, Generate is off in the tool and
+in the page builder's prompt box, with the message; with the clean template's document it is on. The Function refuses
+a request with the same message. Checked in Studio 7.1.0 on the clean template site.
+
 Known gaps:
 
 - No path yet for Tailwind v3 or plain CSS sites.

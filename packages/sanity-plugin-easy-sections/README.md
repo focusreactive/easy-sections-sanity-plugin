@@ -76,6 +76,12 @@ The agent stops twice and waits for you. This is expected:
 2. **Deploy permission.** It asks before it deploys the Function to your Sanity project. It also asks before every
    other write to Sanity. Answer yes, and it deploys, sets the key and runs a test generation.
 
+## Before Generate is on
+
+Generate stays off until the dataset has a design system document with a colour palette, fonts and 2 or more basic
+elements (button, link, card and similar). The setup writes it; the tool lists what is missing. Changes per version:
+[CHANGELOG.md](./CHANGELOG.md).
+
 ## Requirements
 
 Sanity Studio 5, 6 or 7, a plan that allows Functions, a Tailwind CSS v4 site, a model key (OpenRouter, Anthropic or

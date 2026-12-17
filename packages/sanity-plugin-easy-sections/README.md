@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/focusreactive/easy-sections-sanity-plugin/main/docs/images/logo-white.png">
+  <img src="https://raw.githubusercontent.com/focusreactive/easy-sections-sanity-plugin/main/docs/images/logo.png" alt="Easy Sections logo" width="96" height="96">
+</picture>
+
 # Easy Sections for Sanity
 
 Describe a page section in Sanity Studio. Get it in your site's own design, with its texts, images and links as

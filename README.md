@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-white.svg">
+  <img src="docs/images/logo.svg" alt="Easy Sections logo" width="96" height="96">
+</picture>
+
 # Easy Sections for Sanity
 
 Describe a page section in Sanity Studio. Get it in your site's own design, with its texts, images and links as

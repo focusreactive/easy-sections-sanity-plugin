@@ -264,7 +264,13 @@ The plugin in these runs was the local 0.1.4 build, not the npm package: the tem
 
 Studio 7 check, 2026-12-17, with the 0.1.5 package: the tool and the attachment pickers load with no console error
 in Studio 7.1.0, 6.28.2 and 5.31.2, and the package typechecks against all three. The setup skill's page-builder
-templates typecheck against Studio 7.1.0. No full install run by the setup skill on Studio 7 yet.
+templates typecheck against Studio 7.1.0.
+
+Clean template check, 2026-12-17: the setup skill installed Easy Sections 0.1.5 into Sanity's own
+`sanity-template-nextjs-clean` (Next.js 16, Tailwind 4, a standalone Studio raised to 7.1.0) from a clean headless
+Claude Code session, with no hints about the site, in 19 minutes and without a repair by hand. Typecheck and lint
+pass. With `next build` and `next start`, a section published after the build shows its classes only after the next
+build. The checks in the Studio (the prompt box, editable fields, Reset to generated) are not run on it yet.
 
 Known gaps:
 

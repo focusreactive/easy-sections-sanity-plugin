@@ -1,7 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/focusreactive/easy-sections-sanity-plugin/main/docs/images/logo-white.png">
-  <img src="https://raw.githubusercontent.com/focusreactive/easy-sections-sanity-plugin/main/docs/images/logo.png" alt="Easy Sections logo" width="96" height="96">
-</picture>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/focusreactive/easy-sections-sanity-plugin/main/docs/images/easy-sections-logo-wide.png" alt="Easy Sections" width="420">
+</p>
 
 # Easy Sections for Sanity
 

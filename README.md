@@ -1,19 +1,54 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-white.svg">
-  <img src="docs/images/logo.svg" alt="Easy Sections logo" width="96" height="96">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/easy-sections-logo-wide-white.png">
+    <img src="docs/images/easy-sections-logo-wide.png" alt="Easy Sections" width="420">
+  </picture>
+</p>
 
-# Easy Sections for Sanity
+<h1 align="center">Vibe coding inside Sanity Studio</h1>
 
-Describe a page section in Sanity Studio. Get it in your site's own design, with its texts, images and links as
-regular fields that editors fill on each page.
+<p align="center">
+  <b>Build new page sections without a developer, right in the CMS.</b><br>
+  Describe a section in Sanity Studio. Get it in your site's own design, filled with your content, with its texts,
+  images and links as regular fields that editors change on each page.
+</p>
 
-- **Your content goes in.** Attach documents, images and pages to the prompt. The generator writes their content into
-  the section, and its links point to the pages.
-- **Your editors keep control.** Every placement of the section has its own values. Change a text, swap an image or
-  point a link to a page, and the section on the site follows.
-- **Your design, your accounts.** The generator runs as a Sanity Function in your project, on your model key, and uses
-  only your Tailwind classes. Nothing runs on our servers.
+<p align="center">
+  <a href="https://www.npmjs.com/package/sanity-plugin-easy-sections">npm</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="https://focusreactive.com/blog/easy-sections-sanity-plugin/">Blog post</a> ·
+  <a href="https://focusreactive.com/sanity-expert-agency/">Sanity development by FocusReactive</a>
+</p>
+
+<!-- Video: the Easy Sections demo goes here (a GitHub user-attachments video, added in the web editor). -->
+
+![The Easy Sections tool in Sanity Studio: a generated section in the section editor, one card selected, its field highlighted, a change request in the prompt](docs/images/section-editor.jpg)
+
+## Your content goes in
+
+Attach images, documents, links and pages to the prompt. The generator writes the document's content into the
+section, places the photos and points the links to your pages.
+
+![Left: the prompt of an empty section with an image, a guide document, three links and two reference sections attached. Right: the generated section on the page in the Presentation tool](docs/images/content-in.jpg)
+
+<sub>Left: the prompt with its attachments. Right: the generated section on the page, with the guide's title, cover
+and chapters.</sub>
+
+## It stays editable
+
+A generated section is not a picture of a page. Its texts, images and links are regular fields of the page. Every
+placement of the section has its own values: change a text, swap an image or point a link to a page, and the section
+on the site follows.
+
+![Left: one generated section placed twice, with a different photo, title and numbers. Right: a section on the page and its fields in the page form](docs/images/editable-fields.jpg)
+
+<sub>Left: one section, two placements, different content. Right: the section's label, title, description and people
+as fields of the page.</sub>
+
+## Your design, your accounts
+
+The generator runs as a Sanity Function in your project, on your model key, and uses only your Tailwind classes.
+Nothing runs on our servers.
 
 A one-time setup in your website repository connects Easy Sections to your site: a coding agent runs the setup skill
 from this repository. After that, editors make new sections in Studio without new code.
@@ -23,9 +58,8 @@ published (the build collects the classes of the published sections), so start o
 deploy hook. Until then the site shows the section's content without its styles. The Easy Sections tool in Studio
 shows it styled without a build.
 
-![Generated sections in the design system of a test site](docs/images/generated-sections.jpg)
-
-<sub>Sections generated in the design system of Verdant Labs, a test site: pricing, showcase, webinar and results.</sub>
+Need help with Sanity or Easy Sections on your site? [FocusReactive](https://focusreactive.com/sanity-expert-agency/)
+builds and runs Sanity projects.
 
 ## In Sanity Studio
 
@@ -38,10 +72,9 @@ of the design system; a panel with the section's fields (the texts, images and l
 and a prompt at the bottom. Clicking an element on the frame selects it and highlights its field, and the reverse.
 Field values you try in the editor are a preview only. The page keeps its own values.
 
-![The Easy Sections tool with a generated section, dark theme preview, desktop](docs/images/studio-result.png)
+![The section editor of a release notes section with the version picker open: version 2 and the prompt that made it, version 1 below](docs/images/section-versions.jpg)
 
-<sub>The Easy Sections tool in Sanity Studio: recent requests with time, cost and model on the left, the preview in the
-dark theme on the right.</sub>
+<sub>The section editor: the frame at desktop width, the section's fields on the right, the version picker open.</sub>
 
 ## On the page
 
@@ -92,9 +125,10 @@ version of the section, each a link to its Studio form, and says that every inst
 or a new one made from the published document) and never publishes: the editor reviews and publishes each document.
 The dialog then shows per document whether it changed, was skipped (already on this version) or failed, and why.
 
-![Two generated sections on a page, 1440 px](docs/images/section-on-page.jpg)
+<p align="center"><img src="docs/images/next-to-site-sections.jpg" alt="The Acme site: the site's own stats section, a generated before-and-after section, the site's own industries section" width="600"></p>
 
-<sub>Two generated sections from the Studio above, one under the other, rendered with the site's CSS at 1440 px.</sub>
+<sub>A test site: the site's own stats section, a generated before-and-after section, the site's own industries
+section.</sub>
 
 ## What is in this repository
 

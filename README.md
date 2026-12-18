@@ -63,18 +63,17 @@ builds and runs Sanity projects.
 
 ## In Sanity Studio
 
-The tool's home has a prompt box for a new section and a card for every generated section: its preview, title,
-number of versions and last change. A generation in progress or a failed one has its own card until the section
-exists. The editor describes a section, presses **Generate** and sees the card in 30–90 seconds.
+The Easy Sections panel is a vibe-coding tool for editors. Describe a new section or a change in a short prompt, click
+an element on the frame to point the prompt at it, and get the result in 30–90 seconds.
 
-A card opens the section editor: one frame with the section at mobile, tablet, laptop or desktop width, in each theme
-of the design system; a panel with the section's fields (the texts, images and links a page fills) and their values;
-and a prompt at the bottom. Clicking an element on the frame selects it and highlights its field, and the reverse.
-Field values you try in the editor are a preview only. The page keeps its own values.
+- **Every change is a new version.** The old version stays on the pages that use it until you apply the new one.
+- **Check it everywhere.** Mobile, tablet, laptop and desktop widths, in each theme of your design system.
+- **Fields next to the frame.** Click an element to see its field, or a field to see its element.
 
 ![The section editor of a release notes section with the version picker open: version 2 and the prompt that made it, version 1 below](docs/images/section-versions.jpg)
 
-<sub>The section editor: the frame at desktop width, the section's fields on the right, the version picker open.</sub>
+<sub>The Easy Sections panel: the section at desktop width, its fields on the right, its versions with the prompts that
+made them.</sub>
 
 ## On the page
 

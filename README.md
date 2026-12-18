@@ -70,10 +70,10 @@ an element on the frame to point the prompt at it, and get the result in 30–90
 - **Check it everywhere.** Mobile, tablet, laptop and desktop widths, in each theme of your design system.
 - **Fields next to the frame.** Click an element to see its field, or a field to see its element.
 
-![The section editor of a release notes section with the version picker open: version 2 and the prompt that made it, version 1 below](docs/images/section-versions.jpg)
+![The Easy Sections panel: a dark stats section with a mountain photo at desktop width, the "22 min" number picked on the frame, its field highlighted on the right, the prompt below pointed at it](docs/images/section-editor-picking.jpg)
 
-<sub>The Easy Sections panel: the section at desktop width, its fields on the right, its versions with the prompts that
-made them.</sub>
+<sub>The Easy Sections panel: a stats section in the Dark theme at desktop width. One number is picked on the frame, its
+field is highlighted on the right, and the prompt below points at it.</sub>
 
 ## On the page
 

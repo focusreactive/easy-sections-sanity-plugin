@@ -20,7 +20,7 @@
   <a href="https://focusreactive.com/sanity-expert-agency/">Sanity development by FocusReactive</a>
 </p>
 
-<!-- Video: the Easy Sections demo goes here (a GitHub user-attachments video, added in the web editor). -->
+https://github.com/user-attachments/assets/565b12eb-06b4-48e4-993f-b158cdedf4c7
 
 ![The Easy Sections tool in Sanity Studio: a generated section in the section editor, one card selected, its field highlighted, a change request in the prompt](docs/images/section-editor.jpg)
 
